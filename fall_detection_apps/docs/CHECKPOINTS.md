@@ -166,7 +166,7 @@ Decided 11 Dec: the agent talks with the elder, hears the recordings, and decide
 - [x] Without credentials, the fallback rules suggest the visit dates (labeled "from rules"), and the template writes the summary
 
 ### CP7: Staged test and rehearsal (Fri AM, everyone) · M
-- [ ] Staged test: 10 falls onto a mat and 10 normal movements (lying down, sitting down hard), with the radar mounted at 2.5 m and 45°
+- [ ] Staged test: 10 falls onto a mat and 10 normal movements (lying down, sitting down hard), with the radar mounted at 2.1 m and 0° tilt
 - [ ] Fan test: a running fan in view of the radar for 10 min, counting the detections
 - [ ] Latencies measured with `tools/measure_latency.py`
 - [ ] The KPI table below is filled in

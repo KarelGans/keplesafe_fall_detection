@@ -91,7 +91,7 @@ The radar PC handles about **0.9 MB/s** of raw radar data: 500 frames/s × 2 rec
 
 | Part | Tools |
 |---|---|
-| Radar | Novelda X7F202 on USB (FT4222H bridge), firmware RadarDirect 6.11.5, mode `1tx500` (500 frames/s), range 0.8–5.0 m. Wall-mounted 2.5 m high, tilted 45° down. |
+| Radar | Novelda X7F202 on USB (FT4222H bridge), firmware RadarDirect 6.11.5, mode `1tx500` (500 frames/s), range 0.8–5.0 m. Wall-mounted 2.1 m high, not tilted (0°), as in the training recordings. |
 | Radar PC | Windows 10/11 x64, Python 3.10 (required by the SDK) in a `uv` environment, Novelda X7 SDK 0.6 (`PySignalFlow`), `novelda-uwb-demos`, `x7_probe.py` |
 | Detector | The `fallguard` package from the classifier repo: `X7RadarSource` or `ReplaySource` → `FallDetector` → `FallEvent`, `ActivityState`; numpy 1.26.4, scipy 1.15.3 |
 | Detector service (new) | `edge/detector_service.py`: adds the device ID and wall-clock time, then POSTs with `urllib` and retries with backoff. Its configuration lives in `edge/config.json`. |
