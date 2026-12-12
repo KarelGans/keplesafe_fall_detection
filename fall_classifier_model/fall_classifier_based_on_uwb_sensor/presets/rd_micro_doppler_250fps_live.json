@@ -1,0 +1,30 @@
+{
+    "IsLive": true,
+    "BA22FirmwarePath": "D:/NYCU/Fog Computing/Final/X7_SDK_0.6_x64-win/firmware/X7_Application_BA22_IC004_RadarDirect_config_6.11.5.app",
+    "PlaybackFile": "",
+    "DoRecording": false,
+    "RecordingDirectory": "",
+    "RecordingPrefix": "rec_",
+    "RangeDopplerRawChannels": {
+        "NumFramesInPD": "125",
+        "FramesBetweenPD": "13",
+        "FFTSize": "256",
+        "enableDCRemoval": "true"
+    },
+    "RadarSource": {
+        "FPS": "250.0",
+        "PulsePeriod": "7",
+        "MframesPerPulse": "7",
+        "PulsesPerIteration": "35",
+        "IterationsPerFrame": "106",
+        "TxPower": "2",
+        "InterleavedFrames": "5",
+        "TxChannelSequence": "{0u16, 1u16}",
+        "RxMaskSequence": "{3u16, 3u16}"
+    },
+    "RDPlottingParameters": {
+        "MaxBufferedFrames": "-1",
+        "XLimVec": "{0.4, 6.85}",
+        "ZLimVec": "{-60.0, 20.0}"
+    }
+}

@@ -4,7 +4,7 @@ A radar on the wall notices when an elder falls. The phone in their room asks ou
 
 | Folder | What it is |
 |---|---|
-| [fall_classifier_model/fall_classifier_based_on_uwb_sensor](fall_classifier_model/fall_classifier_based_on_uwb_sensor) | **Data collection:** records and replays radar data (submodule) |
+| [fall_classifier_model/fall_classifier_based_on_uwb_sensor](fall_classifier_model/fall_classifier_based_on_uwb_sensor) | **Data collection:** records and replays radar data |
 | [fall_classifier_model/training](fall_classifier_model/training) | Trains and compares the fall models |
 | [fall_classifier_model/inference](fall_classifier_model/inference) | **Model:** finds falls in recordings, or live from the radar |
 | [fall_detection_apps/server](fall_detection_apps/server) | **Server and API:** handles every fall and stores the history |

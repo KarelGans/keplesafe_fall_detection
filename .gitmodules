@@ -1,6 +1,3 @@
-[submodule "fall_classifier_model/fall_classifier_based_on_uwb_sensor"]
-	path = fall_classifier_model/fall_classifier_based_on_uwb_sensor
-	url = https://github.com/KarelGans/fall_classifier_based_on_uwb_sensor
 [submodule "novelda-uwb-demos/novelda-uwb-demos"]
 	path = novelda-uwb-demos/novelda-uwb-demos
 	url = https://github.com/novelda/novelda-uwb-demos.git

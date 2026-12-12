@@ -1,0 +1,9 @@
+# recorded radar data stays local (large, and it is recordings of people)
+dataset/
+data/
+*.npz
+
+__pycache__/
+*.pyc
+.venv/
+.demos/
