@@ -1,0 +1,18 @@
+# Secrets and personal data: never in git
+.env
+config/seed.json
+edge/config.json
+
+# Server
+server/.venv/
+server/data/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node and build output
+node_modules/
+dist/
+
+# The voice model files (120 MB): uv run python -m keplesafe.voice --download
+server/models/

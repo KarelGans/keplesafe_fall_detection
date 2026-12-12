@@ -1,0 +1,5 @@
+﻿cnnlstm: 153,257 parameters, device cuda (NVIDIA GeForce RTX 3050)
+cnnlstm loso seed0           ROC-AUC 0.961  PR-AUC 0.846  sens 0.775  spec 0.973  F1 0.783 | falls detected 51/59 (86.4%)  false alarms 11 in 14.9 min = 44.1/h  [60s]
+cnnlstm loso seed1           ROC-AUC 0.975  PR-AUC 0.885  sens 0.869  spec 0.974  F1 0.843 | falls detected 56/59 (94.9%)  false alarms 6 in 14.9 min = 24.1/h  [53s]
+cnnlstm loso seed2           ROC-AUC 0.983  PR-AUC 0.961  sens 0.930  spec 0.979  F1 0.890 | falls detected 58/59 (98.3%)  false alarms 12 in 14.9 min = 48.2/h  [53s]
+cnnlstm loso avg-of-seeds prob ROC-AUC 0.979  PR-AUC 0.932  sens 0.882  spec 0.975  F1 0.852 | falls detected 56/59 (94.9%)  false alarms 9 in 14.9 min = 36.1/h

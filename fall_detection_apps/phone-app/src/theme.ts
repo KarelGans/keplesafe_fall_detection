@@ -1,0 +1,20 @@
+// Colors match the dashboard: green accent, and status colors used only for states.
+export const color = {
+  brand: "#047857",
+  brandSoft: "#E7F5EE",
+  brandInk: "#065F46",
+  ink: "#10201A",
+  muted: "#5B6670",
+  line: "#DFE6E2",
+  bg: "#F5F7F6",
+  card: "#FFFFFF",
+  good: "#0AAC23",
+  goodSoft: "#E6F6E9",
+  goodInk: "#076D18",
+  warn: "#FBB315",
+  warnSoft: "#FFF5DA",
+  warnInk: "#7A5200",
+  crit: "#DC3C3D",
+  critSoft: "#FDE9E9",
+  critInk: "#A12122",
+} as const;

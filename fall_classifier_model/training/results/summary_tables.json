@@ -1,0 +1,456 @@
+{
+ "loso|simple_rf": {
+  "window": [
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.8647576673098406,
+    "pr_auc": 0.7357657776571865,
+    "sensitivity": 0.5414847161572053,
+    "specificity": 0.9895348837209302,
+    "precision": 0.8732394366197183,
+    "f1": 0.6684636118598383,
+    "balanced_acc": 0.7655097999390678,
+    "tp": 248,
+    "fp": 36,
+    "fn": 210,
+    "tn": 3404
+   }
+  ],
+  "event05": [
+   {
+    "falls": 59,
+    "falls_detected": 38,
+    "detection_rate": 0.6440677966101694,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 9,
+    "false_alarms_per_hour": 36.12040183702597,
+    "median_latency_s": 0.9000000953674316
+   }
+  ],
+  "readouts": [
+   {
+    "det_at_0fa": 0.3898305084745763,
+    "det_at_2fa": 0.4745762711864407,
+    "fa_per_h_at_90det": 40.133779818917745
+   }
+  ]
+ },
+ "loso|deep_cnn": {
+  "window": [
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.9811484462272774,
+    "pr_auc": 0.942224046757779,
+    "sensitivity": 0.8296943231441049,
+    "specificity": 0.9883720930232558,
+    "precision": 0.9047619047619048,
+    "f1": 0.8656036446469249,
+    "balanced_acc": 0.9090332080836803,
+    "tp": 380,
+    "fp": 40,
+    "fn": 78,
+    "tn": 3400
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.9811776429369351,
+    "pr_auc": 0.945341531729743,
+    "sensitivity": 0.8799126637554585,
+    "specificity": 0.9843023255813953,
+    "precision": 0.8818380743982495,
+    "f1": 0.8808743169398906,
+    "balanced_acc": 0.9321074946684269,
+    "tp": 403,
+    "fp": 54,
+    "fn": 55,
+    "tn": 3386
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.9856999593784909,
+    "pr_auc": 0.9521355109932245,
+    "sensitivity": 0.9039301310043668,
+    "specificity": 0.9802325581395349,
+    "precision": 0.8589211618257261,
+    "f1": 0.8808510638297872,
+    "balanced_acc": 0.9420813445719509,
+    "tp": 414,
+    "fp": 68,
+    "fn": 44,
+    "tn": 3372
+   }
+  ],
+  "event05": [
+   {
+    "falls": 59,
+    "falls_detected": 54,
+    "detection_rate": 0.9152542372881356,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 9,
+    "false_alarms_per_hour": 36.12040183702597,
+    "median_latency_s": 0.5250000953674316
+   },
+   {
+    "falls": 59,
+    "falls_detected": 57,
+    "detection_rate": 0.9661016949152542,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 13,
+    "false_alarms_per_hour": 52.17391376459307,
+    "median_latency_s": 0.5
+   },
+   {
+    "falls": 59,
+    "falls_detected": 57,
+    "detection_rate": 0.9661016949152542,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 10,
+    "false_alarms_per_hour": 40.133779818917745,
+    "median_latency_s": 0.5
+   }
+  ],
+  "readouts": [
+   {
+    "det_at_0fa": 0.7627118644067796,
+    "det_at_2fa": 0.8305084745762712,
+    "fa_per_h_at_90det": 32.107023855134194
+   },
+   {
+    "det_at_0fa": 0.7457627118644068,
+    "det_at_2fa": 0.8135593220338984,
+    "fa_per_h_at_90det": 28.093645873242423
+   },
+   {
+    "det_at_0fa": 0.711864406779661,
+    "det_at_2fa": 0.8135593220338984,
+    "fa_per_h_at_90det": 20.066889909458872
+   }
+  ]
+ },
+ "loso|deep_cnnlstm": {
+  "window": [
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.9866513912866864,
+    "pr_auc": 0.9684144092978937,
+    "sensitivity": 0.9454148471615721,
+    "specificity": 0.9758720930232558,
+    "precision": 0.8391472868217055,
+    "f1": 0.8891170431211499,
+    "balanced_acc": 0.960643470092414,
+    "tp": 433,
+    "fp": 83,
+    "fn": 25,
+    "tn": 3357
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.9773293896618259,
+    "pr_auc": 0.9278620221143468,
+    "sensitivity": 0.8755458515283843,
+    "specificity": 0.9691860465116279,
+    "precision": 0.7909270216962525,
+    "f1": 0.8310880829015544,
+    "balanced_acc": 0.922365949020006,
+    "tp": 401,
+    "fp": 106,
+    "fn": 57,
+    "tn": 3334
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3440,
+    "roc_auc": 0.9844457702853661,
+    "pr_auc": 0.9541708624570574,
+    "sensitivity": 0.9454148471615721,
+    "specificity": 0.9726744186046512,
+    "precision": 0.8216318785578748,
+    "f1": 0.8791878172588833,
+    "balanced_acc": 0.9590446328831117,
+    "tp": 433,
+    "fp": 94,
+    "fn": 25,
+    "tn": 3346
+   }
+  ],
+  "event05": [
+   {
+    "falls": 59,
+    "falls_detected": 58,
+    "detection_rate": 0.9830508474576272,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 12,
+    "false_alarms_per_hour": 48.160535782701295,
+    "median_latency_s": 0.34999990463256836
+   },
+   {
+    "falls": 59,
+    "falls_detected": 55,
+    "detection_rate": 0.9322033898305084,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 8,
+    "false_alarms_per_hour": 32.107023855134194,
+    "median_latency_s": 0.34999990463256836
+   },
+   {
+    "falls": 59,
+    "falls_detected": 58,
+    "detection_rate": 0.9830508474576272,
+    "nonfall_hours": 0.24916666322284273,
+    "false_alarms": 9,
+    "false_alarms_per_hour": 36.12040183702597,
+    "median_latency_s": 0.40000009536743164
+   }
+  ],
+  "readouts": [
+   {
+    "det_at_0fa": 0.847457627118644,
+    "det_at_2fa": 0.9661016949152542,
+    "fa_per_h_at_90det": 4.013377981891774
+   },
+   {
+    "det_at_0fa": 0.6271186440677966,
+    "det_at_2fa": 0.847457627118644,
+    "fa_per_h_at_90det": 16.053511927567097
+   },
+   {
+    "det_at_0fa": 0.6440677966101694,
+    "det_at_2fa": 0.8983050847457628,
+    "fa_per_h_at_90det": 12.040133945675324
+   }
+  ]
+ },
+ "grouped|simple_rf": {
+  "window": [
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9839341471140576,
+    "pr_auc": 0.9466925039675278,
+    "sensitivity": 0.834061135371179,
+    "specificity": 0.9928756476683938,
+    "precision": 0.9455445544554455,
+    "f1": 0.8863109048723897,
+    "balanced_acc": 0.9134683915197863,
+    "tp": 382,
+    "fp": 22,
+    "fn": 76,
+    "tn": 3066
+   }
+  ],
+  "event05": [
+   {
+    "falls": 59,
+    "falls_detected": 53,
+    "detection_rate": 0.8983050847457628,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 5,
+    "false_alarms_per_hour": 20.215633410189266,
+    "median_latency_s": 0.9000000953674316
+   }
+  ],
+  "readouts": [
+   {
+    "det_at_0fa": 0.847457627118644,
+    "det_at_2fa": 0.8813559322033898,
+    "fa_per_h_at_90det": 24.25876009222712
+   }
+  ]
+ },
+ "grouped|deep_cnn": {
+  "window": [
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9911398115256692,
+    "pr_auc": 0.9870717308407831,
+    "sensitivity": 0.982532751091703,
+    "specificity": 0.9867227979274611,
+    "precision": 0.9164969450101833,
+    "f1": 0.9483667017913593,
+    "balanced_acc": 0.984627774509582,
+    "tp": 450,
+    "fp": 41,
+    "fn": 8,
+    "tn": 3047
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9914954634929972,
+    "pr_auc": 0.983989243030856,
+    "sensitivity": 0.980349344978166,
+    "specificity": 0.9821891191709845,
+    "precision": 0.8908730158730159,
+    "f1": 0.9334719334719336,
+    "balanced_acc": 0.9812692320745753,
+    "tp": 449,
+    "fp": 55,
+    "fn": 9,
+    "tn": 3033
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9902602269384799,
+    "pr_auc": 0.9862702656816437,
+    "sensitivity": 0.982532751091703,
+    "specificity": 0.9818652849740933,
+    "precision": 0.8893280632411067,
+    "f1": 0.933609958506224,
+    "balanced_acc": 0.9821990180328981,
+    "tp": 450,
+    "fp": 56,
+    "fn": 8,
+    "tn": 3032
+   }
+  ],
+  "event05": [
+   {
+    "falls": 59,
+    "falls_detected": 59,
+    "detection_rate": 1.0,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 11,
+    "false_alarms_per_hour": 44.47439350241638,
+    "median_latency_s": 0.40000009536743164
+   },
+   {
+    "falls": 59,
+    "falls_detected": 59,
+    "detection_rate": 1.0,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 10,
+    "false_alarms_per_hour": 40.43126682037853,
+    "median_latency_s": 0.40000009536743164
+   },
+   {
+    "falls": 59,
+    "falls_detected": 59,
+    "detection_rate": 1.0,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 9,
+    "false_alarms_per_hour": 36.38814013834068,
+    "median_latency_s": 0.3000001907348633
+   }
+  ],
+  "readouts": [
+   {
+    "det_at_0fa": 1.0,
+    "det_at_2fa": 1.0,
+    "fa_per_h_at_90det": 0.0
+   },
+   {
+    "det_at_0fa": 0.8983050847457628,
+    "det_at_2fa": 1.0,
+    "fa_per_h_at_90det": 4.043126682037853
+   },
+   {
+    "det_at_0fa": 1.0,
+    "det_at_2fa": 1.0,
+    "fa_per_h_at_90det": 0.0
+   }
+  ]
+ },
+ "grouped|deep_cnnlstm": {
+  "window": [
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9903578014344865,
+    "pr_auc": 0.9848519658168224,
+    "sensitivity": 0.9781659388646288,
+    "specificity": 0.9818652849740933,
+    "precision": 0.8888888888888888,
+    "f1": 0.9313929313929312,
+    "balanced_acc": 0.980015611919361,
+    "tp": 448,
+    "fp": 56,
+    "fn": 10,
+    "tn": 3032
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9868094129692061,
+    "pr_auc": 0.9781313632922379,
+    "sensitivity": 0.9716157205240175,
+    "specificity": 0.9753886010362695,
+    "precision": 0.8541266794625719,
+    "f1": 0.9090909090909091,
+    "balanced_acc": 0.9735021607801435,
+    "tp": 445,
+    "fp": 76,
+    "fn": 13,
+    "tn": 3012
+   },
+   {
+    "n_fall_windows": 458,
+    "n_nonfall_windows": 3088,
+    "roc_auc": 0.9867001719573726,
+    "pr_auc": 0.9522228483524084,
+    "sensitivity": 0.9759825327510917,
+    "specificity": 0.9773316062176166,
+    "precision": 0.8646034816247582,
+    "f1": 0.9169230769230768,
+    "balanced_acc": 0.9766570694843542,
+    "tp": 447,
+    "fp": 70,
+    "fn": 11,
+    "tn": 3018
+   }
+  ],
+  "event05": [
+   {
+    "falls": 59,
+    "falls_detected": 59,
+    "detection_rate": 1.0,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 4,
+    "false_alarms_per_hour": 16.17250672815141,
+    "median_latency_s": 0.25
+   },
+   {
+    "falls": 59,
+    "falls_detected": 59,
+    "detection_rate": 1.0,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 4,
+    "false_alarms_per_hour": 16.17250672815141,
+    "median_latency_s": 0.25
+   },
+   {
+    "falls": 59,
+    "falls_detected": 59,
+    "detection_rate": 1.0,
+    "nonfall_hours": 0.24733333349227904,
+    "false_alarms": 5,
+    "false_alarms_per_hour": 20.215633410189266,
+    "median_latency_s": 0.25
+   }
+  ],
+  "readouts": [
+   {
+    "det_at_0fa": 0.9661016949152542,
+    "det_at_2fa": 1.0,
+    "fa_per_h_at_90det": 0.0
+   },
+   {
+    "det_at_0fa": 0.9491525423728814,
+    "det_at_2fa": 0.9661016949152542,
+    "fa_per_h_at_90det": 0.0
+   },
+   {
+    "det_at_0fa": 0.01694915254237288,
+    "det_at_2fa": 0.9661016949152542,
+    "fa_per_h_at_90det": 4.043126682037853
+   }
+  ]
+ }
+}

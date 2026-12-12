@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "Keplesafe",
+    "slug": "keplesafe-phone",
+    "version": "0.1.0",
+    "scheme": "keplesafe",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F5F7F6",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.keplesafe.phone"
+    },
+    "android": {
+      "package": "com.keplesafe.phone",
+      "adaptiveIcon": {
+        "backgroundColor": "#E7F5EE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "RECORD_AUDIO",
+        "VIBRATE"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Keplesafe phone",
+      "backgroundColor": "#F5F7F6"
+    },
+    "plugins": [
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Keplesafe listens for your answer after it asks if you are OK.",
+          "speechRecognitionPermission": "Keplesafe turns your spoken answer into text.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-asset"
+    ]
+  }
+}

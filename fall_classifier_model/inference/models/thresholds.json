@@ -1,0 +1,113 @@
+{
+ "simple_rf.joblib": {
+  "threshold": 0.675,
+  "grouped_cv_detection_rate": 0.847457627118644,
+  "grouped_cv_false_alarms_per_hour": 0.0,
+  "tradeoff": [
+   {
+    "threshold": 0.3,
+    "detection_rate": 0.9661016949152542,
+    "false_alarms_per_hour": 52.56064686649209
+   },
+   {
+    "threshold": 0.5,
+    "detection_rate": 0.8983050847457628,
+    "false_alarms_per_hour": 20.215633410189266
+   },
+   {
+    "threshold": 0.7,
+    "detection_rate": 0.847457627118644,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "threshold": 0.9,
+    "detection_rate": 0.576271186440678,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "threshold": 0.95,
+    "detection_rate": 0.4406779661016949,
+    "false_alarms_per_hour": 0.0
+   },
+   {
+    "threshold": 0.99,
+    "detection_rate": 0.1694915254237288,
+    "false_alarms_per_hour": 0.0
+   }
+  ]
+ },
+ "deep_cnn.pt": {
+  "threshold": 0.9975,
+  "grouped_cv_detection_rate": 1.0,
+  "grouped_cv_false_alarms_per_hour": 0.0,
+  "tradeoff": [
+   {
+    "threshold": 0.3,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 48.51752018445424
+   },
+   {
+    "threshold": 0.5,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 44.47439350241638
+   },
+   {
+    "threshold": 0.7,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 32.34501345630282
+   },
+   {
+    "threshold": 0.9,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 24.25876009222712
+   },
+   {
+    "threshold": 0.95,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 12.12938004611356
+   },
+   {
+    "threshold": 0.99,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 4.043126682037853
+   }
+  ]
+ },
+ "deep_cnnlstm.pt": {
+  "threshold": 0.9979549071845188,
+  "grouped_cv_detection_rate": 0.9830508474576272,
+  "grouped_cv_false_alarms_per_hour": 4.043126682037853,
+  "tradeoff": [
+   {
+    "threshold": 0.3,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 16.17250672815141
+   },
+   {
+    "threshold": 0.5,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 16.17250672815141
+   },
+   {
+    "threshold": 0.7,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 16.17250672815141
+   },
+   {
+    "threshold": 0.9,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 12.12938004611356
+   },
+   {
+    "threshold": 0.95,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 12.12938004611356
+   },
+   {
+    "threshold": 0.99,
+    "detection_rate": 1.0,
+    "false_alarms_per_hour": 8.086253364075706
+   }
+  ]
+ }
+}

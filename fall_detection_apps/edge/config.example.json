@@ -1,0 +1,8 @@
+{
+  "_readme": "Copy to edge/config.json on the radar PC. device_key comes from config/seed.json on the server laptop (the server also prints it when it starts). Keep config.json out of git.",
+  "server_url": "https://your-tunnel-name.trycloudflare.com",
+  "device_id": "radar-01",
+  "device_key": "paste the radar key here",
+  "operating_point": "standard",
+  "source": "live"
+}

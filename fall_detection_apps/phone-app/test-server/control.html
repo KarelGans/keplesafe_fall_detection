@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keplesafe · phone test server</title>
+<style>
+  :root {
+    --brand: #047857; --brand-soft: #e7f5ee; --ink: #10201a; --muted: #5b6670; --line: #dfe6e2; --bg: #f5f7f6;
+    --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+  header .brand { font-weight: 700; color: var(--brand); font-size: 17px; }
+  header .sub { color: var(--muted); }
+  header .spacer { flex: 1; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 40px; display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; }
+  .wide { grid-column: 1 / -1; }
+  .muted { color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row + .row { margin-top: 10px; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #b9c6bf; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  button.danger { color: var(--crit); }
+  button[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .label { color: var(--muted); font-size: 13px; margin-right: 4px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13.5px; }
+  .pair dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .pair dt { color: var(--muted); }
+  .pair dd { margin: 0; font-weight: 600; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid transparent; }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .b-good { color: #076d18; background: #e6f6e9; border-color: #bfe5c6; }
+  .b-warn { color: #7a5200; background: #fff5da; border-color: #f4dc9a; }
+  .b-crit { color: #a12122; background: #fde9e9; border-color: #f3c2c2; }
+  .b-idle { color: var(--muted); background: #f0f3f1; border-color: var(--line); }
+  .state { font-size: 22px; font-weight: 700; margin: 2px 0 6px; }
+  .question { font-size: 17px; background: var(--brand-soft); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  ol.log { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+  ol.log li { display: grid; grid-template-columns: 74px 88px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid #eef2ef; }
+  ol.log li:first-child { border-top: 0; }
+  ol.log .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  ol.log .k { font-weight: 600; font-size: 13px; }
+  .k-answer { color: var(--brand); } .k-decision { color: #7a3d00; } .k-call { color: #1f4fa3; } .k-question, .k-say, .k-prompt { color: #3d4a43; }
+  input[type=text] { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; min-width: 260px; flex: 1; }
+  .chips button { padding: 4px 10px; font-size: 13px; border-radius: 999px; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Keplesafe</span>
+  <span class="sub">Phone test server</span>
+  <span class="spacer"></span>
+  <span id="phoneBadge" class="badge b-idle"><span class="dot"></span>Phone not connected</span>
+</header>
+
+<main>
+  <section class="card pair">
+    <h2>1. Connect the phone</h2>
+    <dl>
+      <dt>Server URL on a phone</dt><dd id="lanUrl" class="mono">…</dd>
+      <dt>Server URL on this laptop</dt><dd id="localUrl" class="mono">…</dd>
+      <dt>Phone token</dt><dd id="token" class="mono">…</dd>
+    </dl>
+    <p class="muted" style="margin:10px 0 0">Type these into the app's Connect screen. A phone must be on the same network as this laptop.</p>
+    <p style="margin:8px 0 0"><a id="webLink" href="#" target="_blank" rel="noopener">Open the app in this browser</a> <span class="muted">(after <code>npm run web</code>)</span></p>
+    <p class="muted" style="margin:8px 0 0">Last heartbeat: <span id="heartbeat">none yet</span></p>
+  </section>
+
+  <section class="card">
+    <h2>2. Simulate</h2>
+    <div class="row">
+      <button class="primary" id="fall">Simulate a fall</button>
+      <button id="movement">Radar sees movement</button>
+      <button id="offline" aria-pressed="false">Radar offline</button>
+    </div>
+    <div class="row">
+      <span class="label">Calls:</span>
+      <span class="seg"><button data-call="answer" aria-pressed="true">answered</button><button data-call="nobody" aria-pressed="false">nobody answers</button></span>
+      <span class="label" style="margin-left:10px">Timers:</span>
+      <span class="seg"><button data-speed="real" aria-pressed="true">real</button><button data-speed="fast" aria-pressed="false">fast</button></span>
+    </div>
+    <div class="row">
+      <button id="resolve">Resolve incident (staff)</button>
+      <button id="drop">Drop the phone's connection</button>
+      <button id="reset" class="danger">Reset</button>
+    </div>
+    <p class="muted" id="timerInfo" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2>Incident</h2>
+    <div id="incident"><div class="empty">No incident. Press "Simulate a fall".</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Pretend the phone heard…</h2>
+    <p class="muted" style="margin:0 0 8px">Answers the current question without the phone, to check the server on its own.</p>
+    <div class="row">
+      <input type="text" id="heardText" placeholder="e.g. I'm OK">
+      <button id="heardSend">Send</button>
+    </div>
+    <div class="row chips" id="chips"></div>
+    <p class="muted" id="heardResult" style="margin:8px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2>Timeline</h2>
+    <ol class="log" id="timeline"></ol>
+  </section>
+
+  <section class="card">
+    <h2>Sent to the phone</h2>
+    <ol class="log" id="phoneLog"></ol>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let snap = null;
+
+  function post(action, body = {}) {
+    return fetch(`/sim/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then((r) => r.json().then((j) => ({ status: r.status, body: j })));
+  }
+
+  $("fall").onclick = () => post("fall");
+  $("movement").onclick = () => post("movement");
+  $("offline").onclick = () => post("settings", { radar_offline: !(snap && snap.radar_offline) });
+  $("resolve").onclick = () => post("resolve");
+  $("drop").onclick = () => post("drop");
+  $("reset").onclick = () => post("reset");
+  document.querySelectorAll("[data-call]").forEach((b) => (b.onclick = () => post("settings", { call_mode: b.dataset.call })));
+  document.querySelectorAll("[data-speed]").forEach((b) => (b.onclick = () => post("settings", { speed: b.dataset.speed })));
+
+  async function sendHeard(text) {
+    const r = await post("answer", { text });
+    $("heardResult").textContent = r.status === 200 ? `Understood as "${r.body.class}" → ${r.body.next_state}` : (r.body.error && r.body.error.message) || `HTTP ${r.status}`;
+  }
+  $("heardSend").onclick = () => { sendHeard($("heardText").value); $("heardText").value = ""; };
+  $("heardText").addEventListener("keydown", (e) => { if (e.key === "Enter") $("heardSend").click(); });
+  ["I'm OK", "Help", "I fell but I'm OK", "Yes", "No", "I'm not OK", "banana"].forEach((t) => {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.onclick = () => sendHeard(t);
+    $("chips").appendChild(b);
+  });
+
+  const time = (iso) => new Date(iso).toLocaleTimeString([], { hour12: false });
+  const ago = (iso) => { const s = Math.max(0, Math.round((Date.now() - new Date(iso)) / 1000)); return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`; };
+
+  function badgeClass(state) {
+    if (!state) return "b-idle";
+    if (state === "escalated") return "b-crit";
+    if (state === "closed" || state === "resolved") return "b-good";
+    return "b-warn";
+  }
+
+  function render() {
+    if (!snap) return;
+    const p = snap.pairing;
+    $("lanUrl").textContent = p.lan.length ? p.lan.join("  or  ") : "(no network address found)";
+    $("localUrl").textContent = p.this_laptop;
+    $("token").textContent = p.token;
+    $("webLink").href = `http://localhost:8081/?server=${encodeURIComponent(p.this_laptop)}&token=${encodeURIComponent(p.token)}`;
+
+    const phone = snap.phone;
+    const badge = $("phoneBadge");
+    badge.className = `badge ${phone.connected ? "b-good" : "b-idle"}`;
+    badge.lastChild.textContent = phone.connected ? `Phone connected (${phone.connected})` : "Phone not connected";
+    $("heartbeat").textContent = phone.last_heartbeat ? ago(phone.last_heartbeat.at) : "none yet";
+
+    $("offline").setAttribute("aria-pressed", String(!!snap.radar_offline));
+    document.querySelectorAll("[data-call]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.call === snap.call_mode)));
+    document.querySelectorAll("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.speed === snap.speed)));
+    const t = snap.timers;
+    $("timerInfo").textContent = `Timers now: answer within ${t.askTimeout} s, asked again at ${t.askReminder} s; movement within ${t.moveCheckStill} s (still since the fall) or ${t.moveCheckMoved} s (moved).`;
+
+    const inc = snap.incident;
+    const box = $("incident");
+    box.replaceChildren();
+    if (!inc) {
+      const d = document.createElement("div"); d.className = "empty"; d.textContent = 'No incident. Press "Simulate a fall".'; box.append(d);
+    } else {
+      const pill = document.createElement("span"); pill.className = `badge ${badgeClass(inc.state)}`; pill.innerHTML = '<span class="dot"></span>';
+      pill.append(document.createTextNode(`${inc.id} · ${inc.state}`));
+      const countdown = document.createElement("div"); countdown.className = "state"; countdown.id = "countdown";
+      box.append(pill, countdown);
+      if (inc.prompt) { const q = document.createElement("div"); q.className = "question"; q.textContent = `Asking: ${inc.prompt.say}`; box.append(q); }
+      const dl = document.createElement("dl"); dl.className = "facts";
+      const add = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd); };
+      add("Outcome", inc.outcome);
+      add("Flags", inc.flags.length ? inc.flags.join(", ") : "none");
+      add("Movement since the fall", inc.movedSinceFall ? "yes" : "no");
+      const a = snap.phone.last_answer;
+      if (a) add("Last answer", `"${a.text || "(nothing heard)"}" → ${a.class}${a.confidence != null ? ` · confidence ${Number(a.confidence).toFixed(2)}` : ""}${a.source ? ` · from ${a.source}` : ""}`);
+      box.append(dl);
+    }
+    tick();
+
+    const tl = $("timeline"); tl.replaceChildren();
+    (inc ? [...inc.timeline].reverse() : []).forEach((e) => tl.append(row(e.at, e.kind, e.text + (e.data && e.data.class ? `  →  ${e.data.class}` : ""))));
+    if (!tl.children.length) tl.append(Object.assign(document.createElement("li"), { className: "empty", textContent: "Nothing yet." }));
+
+    const pl = $("phoneLog"); pl.replaceChildren();
+    [...snap.phone_log].reverse().forEach((e) => {
+      const d = e.data || {};
+      const text = e.event === "prompt" ? `${d.say}  (listen ${d.listen_s} s, ${d.prompt_id})` : e.event === "say" ? d.say : e.event === "state" ? `${d.state}: ${d.label}` : e.event === "alarm" ? d.reason : "";
+      pl.append(row(e.at, e.event, text));
+    });
+    if (!pl.children.length) pl.append(Object.assign(document.createElement("li"), { className: "empty", textContent: "Nothing sent yet." }));
+  }
+
+  function row(at, kind, text) {
+    const li = document.createElement("li");
+    const t = document.createElement("span"); t.className = "t"; t.textContent = time(at);
+    const k = document.createElement("span"); k.className = `k k-${kind}`; k.textContent = kind;
+    const x = document.createElement("span"); x.textContent = text;
+    li.append(t, k, x);
+    return li;
+  }
+
+  function tick() {
+    const el = $("countdown");
+    const inc = snap && snap.incident;
+    if (!el || !inc) return;
+    if (inc.deadlineAt) {
+      const s = Math.max(0, Math.ceil((new Date(inc.deadlineAt) - Date.now()) / 1000));
+      el.textContent = `${labelFor(inc.state)} · ${s} s left`;
+    } else el.textContent = labelFor(inc.state);
+  }
+  function labelFor(state) {
+    return { asking: "Asking: are you OK?", get_up: "Asking: can you get up?", move_check: "Waiting for movement", escalated: "Escalated: calling", closed: "Closed", resolved: "Resolved" }[state] || state;
+  }
+  setInterval(() => { tick(); if (snap && snap.phone.last_heartbeat) $("heartbeat").textContent = ago(snap.phone.last_heartbeat.at); }, 500);
+
+  const es = new EventSource("/sim/events");
+  es.addEventListener("snapshot", (e) => { snap = JSON.parse(e.data); render(); });
+</script>
+</body>
+</html>

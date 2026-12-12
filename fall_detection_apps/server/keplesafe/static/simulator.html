@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keplesafe - API call simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23047857'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --brand: #047857; --brand-soft: #E7F5EE; --brand-ink: #065F46;
+    --ink: #10201A; --muted: #5B6670; --line: #DFE6E2; --bg: #F5F7F6; --card: #fff;
+    --good: #047857; --good-soft: #E7F5EE;
+    --warn: #B45309; --warn-soft: #FEF3C7;
+    --crit: #B91C1C; --crit-soft: #FEE2E2;
+    --info: #1D4ED8; --info-soft: #DBEAFE;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 17px; margin: 0; color: var(--brand-ink); }
+  header h1 span { color: var(--muted); font-weight: 500; }
+  .group { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: #fff; padding: 5px 10px; font-size: 13px; color: var(--ink); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--brand); color: #fff; }
+  .links { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+  a { color: var(--brand-ink); }
+  main { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.25fr); gap: 16px; padding: 16px 20px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .col { display: grid; gap: 16px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card h3 { font-size: 13px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; text-transform: none; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #b9c6bf; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  button.primary:hover { background: var(--brand-ink); }
+  button.danger { color: var(--crit); }
+  button.small { padding: 4px 9px; font-size: 13px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .switch .knob { width: 30px; height: 18px; border-radius: 9px; background: #cfd8d3; position: relative; transition: background .15s; flex: none; }
+  .switch .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .switch.on .knob { background: var(--brand); }
+  .switch.on .knob::after { left: 14px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .b-good { color: var(--good); background: var(--good-soft); }
+  .b-warn { color: var(--warn); background: var(--warn-soft); }
+  .b-crit { color: var(--crit); background: var(--crit-soft); }
+  .b-info { color: var(--info); background: var(--info-soft); }
+  .b-mute { color: var(--muted); background: #EEF1EF; }
+  input[type=text], select { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: #fff; color: var(--ink); min-width: 0; }
+  input[type=text]:focus, select:focus, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { border-radius: 999px; padding: 4px 11px; font-size: 13px; background: var(--brand-soft); border-color: #c5e6d4; color: var(--brand-ink); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 13px; margin-top: 8px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+  .say { font-size: 17px; font-weight: 600; margin: 8px 0 2px; }
+  .countdown { font-size: 15px; font-weight: 700; color: var(--warn); }
+  .empty { color: var(--muted); font-style: italic; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 6px; }
+  td { border-bottom: 1px solid #EEF1EF; padding: 4px 6px; vertical-align: top; overflow-wrap: anywhere; }
+  .timeline { max-height: 340px; overflow: auto; }
+  .timeline td:first-child, .log td:first-child { white-space: nowrap; color: var(--muted); width: 1%; }
+  .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); white-space: nowrap; width: 1%; }
+  .kind.decision { color: var(--brand-ink); } .kind.call { color: var(--info); } .kind.answer { color: var(--warn); } .kind.detection { color: var(--crit); } .kind.agent { color: #7c3aed; }
+  .logs { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  @media (max-width: 1200px) { .logs { grid-template-columns: 1fr; } }
+  .log { max-height: 420px; overflow: auto; }
+  td.nowrap { white-space: nowrap; width: 1%; }
+  .status { font-weight: 700; }
+  .s2 { color: var(--good); } .s4 { color: var(--warn); } .s5, .serr { color: var(--crit); }
+  details summary { cursor: pointer; color: var(--brand-ink); font-size: 12.5px; }
+  pre { margin: 4px 0 0; padding: 8px; background: #F7FAF8; border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 220px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .result { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #F7FAF8; border: 1px solid var(--line); font-size: 13px; }
+  .alert { margin: 0 20px; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--crit-soft); color: var(--crit); font-weight: 600; display: none; }
+  .events { margin-top: 6px; max-height: 190px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .events div { padding: 4px 8px; border-bottom: 1px solid #EEF1EF; font-size: 12.5px; }
+  .events div:last-child { border-bottom: 0; }
+  .events b { display: inline-block; min-width: 48px; }
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .toolbar .grow { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Keplesafe <span>API call simulator</span></h1>
+  <div class="group">Timers
+    <span class="seg" id="speed"><button data-v="real">Real (60 s)</button><button data-v="fast">Fast (30 s)</button></span>
+  </div>
+  <div class="group">Calls
+    <span class="seg" id="callmode"><button data-v="answer">Answered</button><button data-v="nobody">Nobody answers</button></span>
+  </div>
+  <div class="group">Who talks after a fall
+    <span class="seg" id="agentmode"><button data-v="true">Conversation agent</button><button data-v="false">Fixed rules</button></span>
+  </div>
+  <div class="group">Send radar and phone calls to
+    <span class="seg" id="target"><button data-v="local">This laptop</button><button data-v="tunnel">The tunnel</button></span>
+  </div>
+  <div class="links">
+    <a href="/docs" target="_blank" rel="noopener">Try the dashboard API</a>
+    <a href="/docs/public" target="_blank" rel="noopener">Try the radar and phone API</a>
+  </div>
+</header>
+<div class="alert" id="offline">The simulator lost its connection to the server. Is the server still running?</div>
+
+<main>
+  <div class="col">
+    <section class="card" id="radar-card">
+      <h2>Radar PC <span class="sub" id="radar-name"></span> <span id="radar-badge"></span></h2>
+      <div class="sub" id="radar-seen"></div>
+      <div class="row">
+        <button class="primary" id="btn-fall">Simulate a fall</button>
+        <span class="switch" id="sw-moving" role="switch" tabindex="0"><span class="knob"></span><span>Person is moving</span></span>
+        <span class="switch" id="sw-sending" role="switch" tabindex="0"><span class="knob"></span><span>Radar sends activity every 2 s</span></span>
+      </div>
+      <div class="note">A real radar PC sends activity every 2 s. Turn it off and the radar shows as offline after 10 s; during a question that escalates (ESC-6). "Simulate a fall" turns it on.</div>
+      <h3>More radar PC calls</h3>
+      <div class="row">
+        <button class="small" id="btn-activity">Send one activity sample</button>
+        <button class="small" id="btn-dup">Resend the last fall (duplicate)</button>
+        <button class="small" id="btn-batch">Send a backlog of 30 samples</button>
+        <button class="small danger" id="btn-badkey">Wrong device key (401)</button>
+      </div>
+    </section>
+
+    <section class="card" id="phone-card">
+      <h2>Phone <span class="sub" id="phone-name"></span> <span id="phone-badge"></span></h2>
+      <div class="sub" id="phone-real"></div>
+      <h3>Answer the question on the phone</h3>
+      <div class="row">
+        <input type="text" id="answer-text" placeholder="What the elder says, e.g. I'm OK" style="flex:1">
+        <button class="primary" id="btn-answer">Send answer</button>
+      </div>
+      <div class="chips" id="chips">
+        <button>I'm OK</button><button>Help</button><button>I fell but I'm OK</button><button>Yes</button><button>No</button>
+        <button data-text="">(nothing heard)</button><button>banana</button><button data-conf="0.2">I'm OK (unsure, 0.2)</button>
+      </div>
+      <div class="note">Sends <code>POST /api/v1/incidents/{id}/answer</code> as the phone would, for the question that is open now.</div>
+      <h3>Pretend phone stream</h3>
+      <div class="row">
+        <span class="switch" id="sw-stream" role="switch" tabindex="0"><span class="knob"></span><span>Pretend phone listens to the stream</span></span>
+        <span class="sub" id="stream-info"></span>
+      </div>
+      <div class="events" id="phone-events"></div>
+      <h3>More phone calls</h3>
+      <div class="row">
+        <button class="small" id="btn-hb">Heartbeat</button>
+        <button class="small" id="btn-push">Push token</button>
+        <button class="small" id="btn-stale">Answer an old question (409)</button>
+        <button class="small danger" id="btn-badtoken">Wrong token (401)</button>
+        <button class="small" id="btn-drop">Drop every phone connection</button>
+      </div>
+      <h3>Pair the real phone app</h3>
+      <dl class="kv" id="pairing"></dl>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" id="incident-card">
+      <h2>Incident <span class="sub" id="inc-title"></span> <span id="inc-badge"></span></h2>
+      <div id="inc-body"></div>
+    </section>
+  </div>
+
+  <div class="logs">
+    <section class="card">
+      <div class="toolbar"><h2 class="grow">Calls the simulator sent</h2><button class="small" id="btn-clear">Clear the logs</button></div>
+      <div class="note">Real HTTP calls, newest first. The activity sent every 2 s shows as one line with a count.</div>
+      <div class="log"><table><thead><tr><th>Time</th><th>From</th><th>Call</th><th>Status</th><th>Details</th></tr></thead><tbody id="calls"></tbody></table></div>
+    </section>
+    <div class="col">
+      <section class="card">
+        <div class="toolbar"><h2 class="grow">Requests the public port received</h2>
+          <label class="sub"><input type="checkbox" id="hide-activity" checked> Hide activity</label></div>
+        <div class="note">From anything: this page, the real phone app, the radar PC.</div>
+        <div class="log" style="max-height:220px"><table><tbody id="requests"></tbody></table></div>
+      </section>
+      <section class="card">
+        <h2>Sent to the phone</h2>
+        <div class="log" style="max-height:220px"><table><tbody id="phonelog"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+let snap = null;
+let skew = 0; // server clock minus this browser's clock, in ms
+let followTimeline = true;
+let lastIncidentId = null;
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+const time = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour12: false }) : "";
+const ago = (iso) => {
+  if (!iso) return "never";
+  const s = Math.max(0, Math.round((Date.now() + skew - new Date(iso).getTime()) / 1000));
+  return s < 60 ? `${s} s ago` : `${Math.floor(s / 60)} min ${s % 60} s ago`;
+};
+const json = (v) => JSON.stringify(v, null, 2);
+const badge = (text, tone) => el("span", { class: `badge b-${tone}` }, text);
+
+const STATE = {
+  asking: ["Asking", "warn"], get_up: ["Asking: can you get up?", "warn"], move_check: ["Checking for movement", "info"],
+  escalated: ["Escalated", "crit"], closed: ["Closed", "good"], resolved: ["Resolved", "mute"],
+};
+const OUTCOME = { closed_ok: "not a fall", family_only: "family only", escalated: "hospital and family called", open: "open" };
+
+// ------------------------------------------------------------------ actions
+
+async function post(path, body) {
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = data?.error?.message || `HTTP ${r.status}`;
+      showResult(`Not sent: ${msg}`, true);
+      return null;
+    }
+    if (data && data.method) showResult(`${data.method} ${data.path} → ${data.status ?? data.error}`, !(data.status >= 200 && data.status < 300));
+    return data;
+  } catch (e) {
+    showResult(`The server did not answer: ${e}`, true);
+    return null;
+  }
+}
+
+let resultTimer = null;
+function showResult(text, bad) {
+  let box = $("last-result");
+  if (!box) {
+    box = el("div", { id: "last-result", class: "result" });
+    document.body.append(box);
+    Object.assign(box.style, { position: "fixed", right: "18px", bottom: "18px", maxWidth: "520px", boxShadow: "0 6px 20px rgba(0,0,0,.12)", zIndex: 10 });
+  }
+  box.textContent = text;
+  box.style.color = bad ? "var(--crit)" : "var(--ink)";
+  box.style.display = "block";
+  clearTimeout(resultTimer);
+  resultTimer = setTimeout(() => (box.style.display = "none"), 5000);
+}
+
+const elder = () => snap?.elders?.[0];
+const radar = () => elder()?.radars?.[0];
+const phone = () => elder()?.phones?.[0];
+
+$("btn-fall").onclick = () => radar() && post(`/sim/api/radar/${radar().id}/fall`);
+$("btn-activity").onclick = () => radar() && post(`/sim/api/radar/${radar().id}/activity`);
+$("btn-dup").onclick = () => radar() && post(`/sim/api/radar/${radar().id}/duplicate`);
+$("btn-batch").onclick = () => radar() && post(`/sim/api/radar/${radar().id}/batch`, { count: 30, moving: false });
+$("btn-badkey").onclick = () => radar() && post(`/sim/api/radar/${radar().id}/bad-key`);
+$("btn-hb").onclick = () => phone() && post(`/sim/api/phone/${phone().id}/heartbeat`);
+$("btn-push").onclick = () => phone() && post(`/sim/api/phone/${phone().id}/push-token`);
+$("btn-stale").onclick = () => phone() && post(`/sim/api/phone/${phone().id}/stale-answer`);
+$("btn-badtoken").onclick = () => phone() && post(`/sim/api/phone/${phone().id}/bad-token`);
+$("btn-drop").onclick = async () => { const r = await post("/sim/api/phones/drop"); if (r) showResult(`Dropped ${r.dropped} phone connection(s). Each phone should reconnect by itself.`); };
+$("btn-clear").onclick = () => post("/sim/api/clear-log");
+
+function toggle(id, fn) {
+  const node = $(id);
+  const act = () => fn(!node.classList.contains("on"));
+  node.onclick = act;
+  node.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); act(); } };
+}
+toggle("sw-moving", (on) => radar() && post(`/sim/api/radar/${radar().id}/moving`, { on }));
+toggle("sw-sending", (on) => radar() && post(`/sim/api/radar/${radar().id}/sending`, { on }));
+toggle("sw-stream", (on) => phone() && post(`/sim/api/phone/${phone().id}/connect`, { on }));
+
+function sendAnswer(text, confidence) {
+  if (!phone()) return;
+  post(`/sim/api/phone/${phone().id}/answer`, { text, confidence: confidence ?? 0.9 });
+}
+$("btn-answer").onclick = () => { sendAnswer($("answer-text").value); $("answer-text").value = ""; };
+$("answer-text").onkeydown = (e) => { if (e.key === "Enter") $("btn-answer").click(); };
+for (const chip of $("chips").querySelectorAll("button")) {
+  chip.onclick = () => {
+    const text = chip.dataset.text !== undefined ? chip.dataset.text : chip.textContent.replace(/ \(unsure.*\)$/, "");
+    sendAnswer(text, chip.dataset.conf ? Number(chip.dataset.conf) : 0.9);
+  };
+}
+for (const [id, key] of [["speed", "speed"], ["callmode", "call_mode"], ["target", "target"]]) {
+  for (const b of $(id).querySelectorAll("button")) b.onclick = () => post("/sim/api/settings", { [key]: b.dataset.v });
+}
+for (const b of $("agentmode").querySelectorAll("button")) b.onclick = () => post("/sim/api/settings", { agent_mode: b.dataset.v === "true" });
+
+// ------------------------------------------------------------------ rendering
+
+function setSeg(id, value) {
+  for (const b of $(id).querySelectorAll("button")) b.classList.toggle("on", b.dataset.v === value);
+}
+function setSwitch(id, on) { $(id).classList.toggle("on", !!on); $(id).setAttribute("aria-checked", on ? "true" : "false"); }
+
+function render() {
+  if (!snap) return;
+  setSeg("speed", snap.speed);
+  setSeg("callmode", snap.caller === "pretend" ? snap.call_mode : "");
+  for (const b of $("callmode").querySelectorAll("button")) b.disabled = snap.caller !== "pretend";
+  setSeg("target", snap.target);
+  const conv = snap.conversation || {};
+  setSeg("agentmode", conv.on ? "true" : "false");
+  $("agentmode").querySelector('[data-v="true"]').disabled = !conv.available;
+  $("agentmode").title = conv.available
+    ? `${conv.model}${conv.last_ms ? ` · last answer ${(conv.last_ms / 1000).toFixed(1)} s` : ""}${conv.last_error ? ` · last error: ${conv.last_error}` : ""}`
+    : "Set CONVERSATION_AGENT_ENABLED=true in .env (with the OpenRouter key and a free model) to use it";
+  $("target").querySelector('[data-v="tunnel"]').disabled = !snap.public_url;
+  $("target").title = snap.public_url ? `Tunnel: ${snap.public_url}` : "Set PUBLIC_URL in .env to the tunnel URL to use this";
+  const e = elder();
+  if (!e) { $("inc-body").replaceChildren(el("p", { class: "empty" }, "No live elder in the seed file.")); return; }
+
+  const r = radar();
+  $("radar-name").textContent = r ? `${r.id} · ${r.room_name.replace("_", " ")} · ${e.name} (${e.id})` : "(no radar in the seed file)";
+  $("radar-badge").replaceChildren(r ? (r.online ? badge("Online", "good") : badge("Offline", "crit")) : "");
+  $("radar-seen").textContent = r ? `Last activity received ${ago(r.last_seen_at)}.` : "";
+  setSwitch("sw-moving", r?.fake?.moving);
+  setSwitch("sw-sending", r?.fake?.sending);
+
+  const p = phone();
+  $("phone-name").textContent = p ? p.id : "(no phone in the seed file)";
+  $("phone-badge").replaceChildren(p ? (p.online ? badge("Online", "good") : badge("No heartbeat", "mute")) : "");
+  if (p) {
+    const real = p.streams - (p.fake?.connected ? 1 : 0);
+    $("phone-real").textContent = `${p.streams} stream(s) open (${Math.max(0, real)} from a real phone app). Last heartbeat ${ago(p.last_seen_at)}.`;
+    setSwitch("sw-stream", p.fake?.want_connected);
+    $("stream-info").textContent = p.fake?.connected ? `connected · ${p.fake.pings} ping(s)` : (p.fake?.want_connected ? "connecting…" : "");
+    const evs = [...(p.fake?.events ?? [])].reverse();
+    $("phone-events").replaceChildren(...(evs.length ? evs.map((x) => el("div", {}, el("span", { class: "sub" }, time(x.at) + " "), el("b", {}, x.event), " ", summary(x.event, x.data)))
+      : [el("div", { class: "empty" }, "Turn on the pretend phone to see the events it receives.")]));
+    const lan = snap.public_lan.length ? snap.public_lan : [snap.public_local];
+    const pageLink = `${snap.public_local}/phone/?token=${encodeURIComponent(p.token)}`;
+    const devLink = `http://localhost:8081/?server=${encodeURIComponent(snap.public_local)}&token=${encodeURIComponent(p.token)}`;
+    $("pairing").replaceChildren(
+      el("dt", {}, "Server URL (phone)"), el("dd", { class: "mono" }, lan.join("  or  ")),
+      el("dt", {}, "Through the tunnel"), el("dd", { class: "mono" }, snap.public_url || "(set PUBLIC_URL in .env)"),
+      el("dt", {}, "Phone token"), el("dd", { class: "mono" }, p.token),
+      el("dt", {}, "In this browser"), el("dd", {},
+        snap.phone_page_built ? el("a", { href: pageLink, target: "_blank", rel: "noopener" }, "Open the phone page") : el("span", { class: "sub" }, "Phone page not built (npm run export:web in phone-app)"),
+        "  ·  ", el("a", { href: devLink, target: "_blank", rel: "noopener" }, "Expo dev app (npm run web)")),
+    );
+  }
+  renderIncident(e.incident);
+  renderLogs();
+}
+
+function summary(event, d) {
+  if (!d) return "";
+  if (event === "prompt") return `"${d.say}" (listen ${d.listen_s} s, ${d.prompt_id})`;
+  if (event === "say") return `"${d.say}"`;
+  if (event === "state") return `${d.state}: ${d.label}`;
+  if (event === "alarm") return d.reason;
+  if (event === "clear") return d.incident_id ?? "";
+  return "";
+}
+
+function countdownText(inc) {
+  const sim = inc.sim;
+  if (!sim?.next_step_at) return null;
+  const left = Math.max(0, Math.ceil((new Date(sim.next_step_at).getTime() - Date.now() - skew) / 1000));
+  if (inc.state === "asking" && sim.next_step === "reminder") return `Asks again in ${left} s`;
+  if (inc.state === "asking" || inc.state === "get_up") return `Escalates in ${left} s unless the elder answers`;
+  if (inc.state === "move_check") return `Movement check ends in ${left} s`;
+  return null;
+}
+
+function renderIncident(inc) {
+  if (!inc) {
+    $("inc-title").textContent = "";
+    $("inc-badge").replaceChildren();
+    $("inc-body").replaceChildren(el("p", { class: "empty" }, "No incident yet. Press “Simulate a fall”."));
+    return;
+  }
+  const [label, tone] = STATE[inc.state] ?? [inc.state, "mute"];
+  const nobody = inc.flags.includes("nobody_reached");
+  $("inc-title").textContent = `${inc.id} · ${inc.room_name.replace("_", " ")} · opened ${time(inc.opened_at)}`;
+  $("inc-badge").replaceChildren(badge(label, tone), nobody ? badge("Nobody reached", "crit") : "");
+  const body = [];
+  const cd = countdownText(inc);
+  if (cd) body.push(el("div", { class: "countdown", id: "countdown" }, cd));
+  const prompt = inc.sim?.prompt;
+  if (prompt && (inc.state === "asking" || inc.state === "get_up")) {
+    body.push(el("div", { class: "say" }, `“${prompt.say}”`), el("div", { class: "sub mono" }, `${prompt.prompt_id} · the phone listens ${prompt.listen_s} s`));
+  }
+  body.push(el("dl", { class: "kv" },
+    el("dt", {}, "Outcome"), el("dd", {}, OUTCOME[inc.outcome] ?? inc.outcome, inc.resolution ? ` · resolved as ${inc.resolution.replaceAll("_", " ")} by ${inc.resolved_by}` : ""),
+    el("dt", {}, "Fall at"), el("dd", {}, time(inc.fall_at)),
+    inc.sim ? [el("dt", {}, "Radar saw movement since"), el("dd", {}, inc.sim.moved_since_fall ? "yes" : "no")] : null,
+    el("dt", {}, "Flags"), el("dd", {}, inc.flags.length ? inc.flags.join(", ") : "none"),
+  ));
+  body.push(el("h3", {}, "Timeline"));
+  body.push(el("div", { class: "timeline", id: "timeline" }, el("table", {}, el("tbody", {}, ...inc.timeline.map((t) =>
+    el("tr", {}, el("td", {}, time(t.at)), el("td", { class: `kind ${t.kind}` }, t.kind), el("td", {}, t.text,
+      t.data?.message ? el("details", {}, el("summary", {}, "what the call says"), el("pre", {}, t.data.message)) : null)))))));
+  if (inc.calls.length) {
+    body.push(el("h3", {}, "Calls"));
+    body.push(el("table", {}, el("thead", {}, el("tr", {}, ...["Who", "Number", "Why", "Attempts", "Status"].map((h) => el("th", {}, h)))),
+      el("tbody", {}, ...inc.calls.map((c) => el("tr", {}, el("td", {}, c.name, c.relation ? ` (${c.relation})` : ""), el("td", { class: "mono" }, c.phone),
+        el("td", {}, c.purpose === "escalation" ? "escalation" : "family only"), el("td", {}, c.attempts), el("td", {}, c.status))))));
+  }
+  const open = ["asking", "get_up", "move_check", "escalated"].includes(inc.state);
+  body.push(el("h3", {}, "Dashboard calls"));
+  const sel = el("select", { id: "res" }, el("option", { value: "real_fall" }, "Real fall"), el("option", { value: "not_a_fall" }, "Not a fall"), el("option", { value: "unknown" }, "Unknown"));
+  const note = el("input", { type: "text", id: "res-note", placeholder: "Note (optional)" });
+  const who = el("input", { type: "text", id: "res-by", placeholder: "Your name", value: localStorage.getItem("keplesafe.sim.name") || "" });
+  const resolveBtn = el("button", { class: "primary", disabled: !open || null, onclick: () => {
+    if (!who.value.trim()) { showResult("Type your name to resolve.", true); who.focus(); return; }
+    localStorage.setItem("keplesafe.sim.name", who.value.trim());
+    post(`/sim/api/dashboard/resolve/${inc.id}`, { resolution: sel.value, note: note.value, resolved_by: who.value });
+  } }, "Resolve");
+  body.push(el("div", { class: "row" }, sel, note, who, resolveBtn));
+  body.push(el("div", { class: "row" },
+    el("button", { class: "small", onclick: () => post("/sim/api/dashboard/open") }, "GET /incidents/open"),
+    el("button", { class: "small", onclick: () => post(`/sim/api/dashboard/incident/${inc.id}`) }, `GET /incidents/${inc.id}`)));
+  // Keep what the user is typing in the resolve form across re-renders.
+  const old = { res: $("res")?.value, note: $("res-note")?.value, by: $("res-by")?.value, focus: document.activeElement?.id };
+  const oldTimeline = $("timeline");
+  const scrollTop = oldTimeline ? oldTimeline.scrollTop : 0;
+  $("inc-body").replaceChildren(...body);
+  // The timeline follows the newest step, unless you scrolled up to read.
+  const tl = $("timeline");
+  tl.scrollTop = followTimeline || inc.id !== lastIncidentId ? tl.scrollHeight : scrollTop;
+  tl.onscroll = () => { followTimeline = tl.scrollTop + tl.clientHeight >= tl.scrollHeight - 8; };
+  lastIncidentId = inc.id;
+  if (old.res) sel.value = old.res;
+  if (old.note !== undefined) note.value = old.note;
+  if (old.by !== undefined && old.by !== "") who.value = old.by;
+  if (old.focus && $(old.focus)) $(old.focus).focus();
+}
+
+function renderLogs() {
+  const calls = [...snap.calls].reverse();
+  $("calls").replaceChildren(...(calls.length ? calls.map((c) => {
+    const code = c.status ?? "error";
+    const cls = c.status ? `s${String(c.status)[0]}` : "serr";
+    const details = el("details", {}, el("summary", {}, "request and answer"),
+      el("pre", {}, `${c.method} ${c.url}\n${Object.entries(c.headers || {}).map(([k, v]) => `${k}: ${v}`).join("\n")}${c.request !== null && c.request !== undefined ? "\n\n" + json(c.request) : ""}`),
+      el("pre", {}, c.error ? c.error : (typeof c.response === "string" ? c.response : json(c.response))));
+    return el("tr", {}, el("td", {}, time(c.at)), el("td", {}, c.actor),
+      el("td", { class: "mono" }, `${c.method} ${c.path}`, c.repeats > 1 ? el("span", { class: "sub" }, `  ×${c.repeats}`) : ""),
+      el("td", { class: `status ${cls}` }, code, c.ms !== null ? el("span", { class: "sub" }, ` ${c.ms} ms`) : ""), el("td", {}, details));
+  }) : [el("tr", {}, el("td", { colspan: 5, class: "empty" }, "Nothing sent yet."))]));
+
+  const hide = $("hide-activity").checked;
+  const reqs = [...snap.requests].reverse().filter((q) => !(hide && q.path.startsWith("/api/v1/activity") && q.status === 202));
+  $("requests").replaceChildren(...(reqs.length ? reqs.map((q) => el("tr", {},
+    el("td", {}, time(q.at)), el("td", { class: "mono" }, `${q.method} ${q.path}`),
+    el("td", { class: `status nowrap s${String(q.status)[0]}` }, q.status),
+    el("td", { class: "sub nowrap" }, q.device || "", q.stream ? " (stream)" : ""),
+    el("td", { class: "sub mono nowrap" }, q.client))) : [el("tr", {}, el("td", { class: "empty" }, "No requests yet."))]));
+
+  const sent = [...snap.phone_log].reverse();
+  $("phonelog").replaceChildren(...(sent.length ? sent.map((x) => el("tr", {},
+    el("td", {}, time(x.at)), el("td", { class: "nowrap" }, el("b", {}, x.event)), el("td", {}, summary(x.event, x.data)))) : [el("tr", {}, el("td", { class: "empty" }, "Nothing sent to the phone yet."))]));
+}
+$("hide-activity").onchange = () => snap && renderLogs();
+
+// ------------------------------------------------------------------ live updates
+
+function connect() {
+  const es = new EventSource("/sim/api/events");
+  es.addEventListener("snapshot", (ev) => {
+    snap = JSON.parse(ev.data);
+    skew = new Date(snap.now).getTime() - Date.now();
+    $("offline").style.display = "none";
+    render();
+  });
+  es.onerror = () => { $("offline").style.display = "block"; };
+  es.onopen = () => { $("offline").style.display = "none"; };
+}
+connect();
+setInterval(() => {
+  const inc = elder()?.incident;
+  const node = $("countdown");
+  if (inc && node) node.textContent = countdownText(inc) ?? "";
+  if (snap) {
+    const r = radar(); if (r) $("radar-seen").textContent = `Last activity received ${ago(r.last_seen_at)}.`;
+  }
+}, 250);
+</script>
+</body>
+</html>

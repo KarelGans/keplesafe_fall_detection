@@ -1,0 +1,27 @@
+# What must not leave this computer, or is too big for GitHub. README.md says where to get each part.
+# fall_detection_apps/.gitignore adds its own rules: the seed file with the device keys, the database, the voice model.
+
+# Novelda X7 SDK: its evaluation licence forbids passing it on
+X7_SDK_*/
+
+# Radar recordings of people, and the caches and plots made from them.
+# Novelda's licence also forbids passing on the radar's output.
+fall_classifier_model/data/
+fall_classifier_model/training/cache/
+fall_classifier_model/training/results/explore/
+fall_classifier_model/training/results/fake_stream_*.png
+fall_classifier_model/inference/output/
+*.npz
+*.rar
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Environments, packages and caches: each README says how to make them again
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/

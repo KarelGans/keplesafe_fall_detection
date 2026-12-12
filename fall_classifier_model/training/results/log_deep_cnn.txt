@@ -1,0 +1,14 @@
+﻿cnn: 102,729 parameters, device cuda (NVIDIA GeForce RTX 3050)
+cnn loso seed0               ROC-AUC 0.981  PR-AUC 0.942  sens 0.830  spec 0.988  F1 0.866 | falls detected 54/59 (91.5%)  false alarms 9 in 14.9 min = 36.1/h  [216s]
+cnn loso seed1               ROC-AUC 0.981  PR-AUC 0.945  sens 0.880  spec 0.984  F1 0.881 | falls detected 57/59 (96.6%)  false alarms 13 in 14.9 min = 52.2/h  [162s]
+cnn loso seed2               ROC-AUC 0.986  PR-AUC 0.952  sens 0.904  spec 0.980  F1 0.881 | falls detected 57/59 (96.6%)  false alarms 10 in 14.9 min = 40.1/h  [161s]
+cnn loso avg-of-seeds prob   ROC-AUC 0.984  PR-AUC 0.955  sens 0.891  spec 0.989  F1 0.902 | falls detected 57/59 (96.6%)  false alarms 8 in 14.9 min = 32.1/h
+cnn grouped seed0            ROC-AUC 0.991  PR-AUC 0.987  sens 0.983  spec 0.987  F1 0.948 | falls detected 59/59 (100.0%)  false alarms 11 in 14.8 min = 44.5/h  [4115s]
+cnn grouped seed1            ROC-AUC 0.991  PR-AUC 0.984  sens 0.980  spec 0.982  F1 0.933 | falls detected 59/59 (100.0%)  false alarms 10 in 14.8 min = 40.4/h  [2429s]
+cnn grouped seed2            ROC-AUC 0.990  PR-AUC 0.986  sens 0.983  spec 0.982  F1 0.934 | falls detected 59/59 (100.0%)  false alarms 9 in 14.8 min = 36.4/h  [997s]
+cnn grouped avg-of-seeds prob ROC-AUC 0.991  PR-AUC 0.987  sens 0.983  spec 0.985  F1 0.944 | falls detected 59/59 (100.0%)  false alarms 7 in 14.8 min = 28.3/h
+    epoch  10/40  loss 0.1484
+    epoch  20/40  loss 0.1297
+    epoch  30/40  loss 0.0442
+    epoch  40/40  loss 0.0127
+final model on all data [76s] -> models\deep_cnn.pt

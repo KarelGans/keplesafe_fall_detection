@@ -1,0 +1,6 @@
+# Offline use: any Python 3.10+. A CPU-only torch is enough:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# Live use: install these into the recorder's Python 3.10 environment (the one with the Novelda SDK).
+numpy>=1.26
+torch>=2.0
+matplotlib>=3.8      # only for the plots of run_inference.py
