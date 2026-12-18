@@ -25,6 +25,11 @@ import type {
   VisitSuggestion,
 } from "@/lib/types";
 
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+/** One lookup the assistant made: a tool and its arguments (server/keplesafe/chat.py). */
+export type ChatLookup = { tool: string; args: Record<string, string | number> };
+export type ChatAnswer = { reply: string; used: ChatLookup[]; model: string; ms: number };
+
 /** An error the server answered with: {"error": {"code", "message"}} (API.md §1). */
 export class ApiError extends Error {
   readonly status: number;
@@ -76,6 +81,8 @@ function filterParams(f: AnalyticsFilters): Params {
 export const api = {
   /** GET /api/v1/elders */
   getElders: (): Promise<ElderTile[]> => request("GET", "/elders"),
+  /** POST /api/v1/chat: the data assistant answers the last question (it can take a minute or two) */
+  chat: (messages: ChatMessage[]): Promise<ChatAnswer> => request("POST", "/chat", { messages }),
   /** GET /api/v1/incidents/open (alert banner) */
   getOpenIncidents: (): Promise<OpenIncident[]> => request("GET", "/incidents/open"),
   /** GET /api/v1/elders/{id} */

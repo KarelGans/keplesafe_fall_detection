@@ -36,6 +36,33 @@ LABEL = {
     "resolved": "All clear",
 }
 
+# With FAMILY_CALLS=false (the demo, decided 18 Dec) nobody in the family is called: these replace the
+# sentences and labels above that mention the family.
+SAY_NO_FAMILY = {
+    "family_only": "OK. I am glad you are not hurt. I will let the care team know.",
+    "escalate": "I am calling the hospital now. Please stay still.",
+    "staff_escalate": "The care team is calling the hospital now. Please stay still.",
+    "companion_family": "The care team knows. I am here with you.",
+    "undecided": "I could not be sure you are safe, so I am calling the hospital now. Please stay still. "
+                 "I am staying here with you.",
+}
+SAY["undecided"] = ("I could not be sure you are safe, so I am calling the hospital and your family now. "
+                    "Please stay still. I am staying here with you.")
+LABEL_NO_FAMILY = {
+    "escalated": "Calling the hospital",
+    "family_only": "All clear",
+}
+
+
+def say(key: str, family: bool = True) -> str:
+    """The sentence for `key`, without the family when family calls are off."""
+    return SAY[key] if family else SAY_NO_FAMILY.get(key, SAY[key])
+
+
+def label(key: str, family: bool = True) -> str:
+    return LABEL[key] if family else LABEL_NO_FAMILY.get(key, LABEL[key])
+
+
 # Why an incident escalated (§5.4 {reason}).
 REASON_HELP = "They asked for help"
 REASON_CANT_GET_UP = "They said they cannot get up"

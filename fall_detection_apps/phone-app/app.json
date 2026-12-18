@@ -10,7 +10,11 @@
     "backgroundColor": "#F5F7F6",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.keplesafe.phone"
+      "bundleIdentifier": "com.keplesafe.phone",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Keplesafe turns your spoken answer into text.",
+        "NSMicrophoneUsageDescription": "Keplesafe listens for your answer after it asks if you are OK."
+      }
     },
     "android": {
       "package": "com.keplesafe.phone",
@@ -22,7 +26,11 @@
       },
       "permissions": [
         "RECORD_AUDIO",
-        "VIBRATE"
+        "VIBRATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -53,6 +61,11 @@
         }
       ],
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f6a33e8d-02ac-4ac7-a93b-12c5afe7f088"
+      }
+    }
   }
 }

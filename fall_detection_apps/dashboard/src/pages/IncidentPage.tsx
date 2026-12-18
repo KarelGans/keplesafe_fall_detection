@@ -31,6 +31,7 @@ import { ROOM_LABEL, STATUS_HEX } from "@/lib/colors";
 import { formatCountdown, formatDateTime, formatTimeSec } from "@/lib/format";
 import type { CallRow, IncidentDetail, RecordingRow, Resolution, TimelineKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { helpWords } from "@/lib/settings";
 
 export function IncidentPage() {
   const { id = "" } = useParams();
@@ -55,6 +56,8 @@ export function IncidentPage() {
           <>
             Incident {i.id} · started {formatDateTime(i.opened_at)} · outcome <OutcomeLabel outcome={i.outcome} state={i.state} />
             {i.flags.includes("nobody_reached") ? " · no call connected" : ""}
+            {i.flags.includes("fell_not_hurt") ? " · they fell but say they are not hurt: check on them" : ""}
+            {i.flags.includes("ok_without_movement") ? " · said OK, but the radar saw no movement: check on them" : ""}
           </>
         }
       />
@@ -261,8 +264,8 @@ function EscalateCard({ incident: i }: { incident: IncidentDetail }) {
       <CardContent className="grid gap-3">
         <p className="text-sm text-muted-foreground">
           {reopen
-            ? "The system closed this by itself. If what you hear worries you, open it again: the hospital and the family are called."
-            : "If what you hear worries you, call the hospital and the family now, without waiting for the phone's questions."}
+            ? `The system closed this by itself. If what you hear worries you, open it again: ${helpWords()} ${helpWords().includes(" and ") ? "are" : "is"} called.`
+            : `If what you hear worries you, call ${helpWords()} now, without waiting for the phone's questions.`}
         </p>
         <div className="grid gap-1.5">
           <Label htmlFor="escalate-note">Why (optional)</Label>
@@ -273,17 +276,17 @@ function EscalateCard({ incident: i }: { incident: IncidentDetail }) {
           <Input id="escalate-name" value={by} onChange={(ev) => setBy(ev.target.value)} placeholder="e.g. Amy Chen" />
         </div>
         <Button variant="destructive" onClick={() => setConfirming(true)} disabled={!by.trim()}>
-          {reopen ? "Open again and call for help" : "Call the hospital and family"}
+          {reopen ? "Open again and call for help" : `Call ${helpWords()}`}
         </Button>
         {escalate.error ? <p className="text-sm text-status-critical">{escalate.error.message}</p> : null}
       </CardContent>
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Call the hospital and the family now?</DialogTitle>
+            <DialogTitle>Call {helpWords()} now?</DialogTitle>
             <DialogDescription>
-              {i.elder_name}, {ROOM_LABEL[i.room_name].toLowerCase()}: the phone tells them help is coming, and both numbers are
-              called{reopen ? ". The incident opens again" : ""}.
+              {i.elder_name}, {ROOM_LABEL[i.room_name].toLowerCase()}: the phone tells them help is coming, and{" "}
+              {helpWords().includes(" and ") ? "both numbers are" : "the hospital line is"} called{reopen ? ". The incident opens again" : ""}.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -478,7 +481,7 @@ function ResolveCard({ incident: i }: { incident: IncidentDetail }) {
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="resolve-note">Note (optional)</Label>
-          <Textarea id="resolve-note" value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="e.g. Daughter found her on the floor, no injury." />
+          <Textarea id="resolve-note" value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="e.g. Found her on the floor, no injury." />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="resolve-name">Your name</Label>

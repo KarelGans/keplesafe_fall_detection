@@ -22,6 +22,7 @@ from fastapi import FastAPI
 
 from . import __version__, insights, simdata
 from .analyst import Analyst
+from .chat import ChatAgent
 from .conversation import FOLLOW_UP, ConversationAgent
 from .voice import Voice
 from .clock import Clock, iso
@@ -80,7 +81,9 @@ def build(cfg: Config, clock: Clock | None = None, caller=None, simulate: bool =
     public = create_public_app(hub, cfg, request_log)
     sim = Simulator(hub, cfg, request_log)
     sim.analyst = analyst
+    hub.chat = ChatAgent(cfg, hub, transport=analyst_transport)
     local = create_local_app(hub, cfg, sim, public, analyst)
+    hub.chat.attach(local)
     return App(cfg, seed, hub, public, local, sim, analyst, created, made)
 
 
@@ -153,6 +156,7 @@ async def serve(app: App, stop: asyncio.Event | None = None, banner: bool = True
         daily_task.cancel()
     stopper.cancel()
     await app.analyst.close()
+    await app.hub.chat.close()
     if app.hub.conversation:
         await app.hub.conversation.close()
     app.hub.conn.close()
@@ -214,6 +218,10 @@ def _banner(app: App) -> None:
         f"  Calls:     {calls}" + ("   DRILL MODE" if cfg.drill_mode else ""),
         f"  Analyst:   {cfg.openrouter_model_analyst + ' through OpenRouter' if cfg.analyst_configured else 'fixed rules and templates (no free model and key in .env)'}"
         f"; reviews every elder daily at {cfg.analyst_daily_run_at}",
+        "  Assistant: " + (f"the data assistant on the dashboard ({cfg.openrouter_model_chat})" if cfg.chat_configured
+                           else "off (CHAT_ENABLED is not true, or no free model and key)"),
+        "  Family:    " + ("called when the elder fell but is fine, and put through to the room phone" if cfg.family_calls
+                           else "never called (FAMILY_CALLS=false): only the hospital line"),
         "  Talking:   " + (f"the conversation agent ({cfg.openrouter_model_conversation}) talks with the elder and decides"
                            if cfg.conversation_configured else
                            "the fixed rules ask and decide (CONVERSATION_AGENT_ENABLED is not true, or no free model and key)"),

@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import App from "./App";
+import { loadSettings } from "@/lib/settings";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -12,7 +13,7 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById("root") as HTMLElement).render(
+void loadSettings().then(() => createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={300}>
@@ -22,4 +23,4 @@ createRoot(document.getElementById("root") as HTMLElement).render(
       </TooltipProvider>
     </QueryClientProvider>
   </StrictMode>,
-);
+));
