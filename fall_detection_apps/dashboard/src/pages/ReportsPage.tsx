@@ -17,6 +17,7 @@ import { formatDate, formatDateTime, formatDuration, formatMinutes, formatShortD
 import { addDaysKey, todayKey } from "@/lib/time";
 import type { Report, ReportElderSection, ReportPeriod } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { familyOnlyLabel } from "@/lib/settings";
 
 const PERIOD_TITLE: Record<ReportPeriod, string> = { day: "Daily report", week: "Weekly report", month: "Monthly report" };
 
@@ -263,7 +264,7 @@ function ElderReportPage({ report, section: s }: { report: Report; section: Repo
         <Num label="Confirmed falls" value={String(n.confirmed_falls)} />
         <Num label="False alarms" value={String(n.false_alarms)} />
         <Num label="Hospital calls" value={String(n.hospital_calls)} />
-        <Num label="Family-only calls" value={String(n.family_only_calls)} />
+        <Num label={familyOnlyLabel()} value={String(n.family_only_calls)} />
         <Num
           label="Active time per day"
           value={formatMinutes(n.active_min_per_day)}

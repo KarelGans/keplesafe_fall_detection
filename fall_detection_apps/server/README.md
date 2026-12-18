@@ -249,6 +249,28 @@ It reviews every elder each day at 07:00 (once at start if the server starts lat
 - **When it can't help** (no key, slow, wrong, rate-limited): the fixed rules suggest the visit and the template writes the summary, labeled as such. If the agent says "no visit" while a rule wants a visit within 2 days (an escalation, an inactivity alert, a device offline), the rules win.
 - Free models allow about 20 requests a minute and a limited number a day. The daily review uses 16.
 
+## The data assistant (asking the dashboard questions)
+
+**Ask about the data**, at the bottom right of every dashboard page, opens a chat (decided 18 Dec). Staff ask in plain English ("Who needs a visit soonest?", "How many false alarms this week?") and a free model (`OPENROUTER_MODEL_CHAT`, default `nvidia/nemotron-3.5-super-vl:free`) answers in 10–60 s.
+
+- **It looks things up instead of guessing.** Its tools are the dashboard's own read-only endpoints, called inside the server, plus two the server answers itself: `counts_by_elder` (exact counts by the dashboard's definitions; the model miscounted rows in a test) and `warning_signals` (the daily signals). It can't change anything.
+- **Under every answer, "Looked at"** lists the lookups, with links to the pages that show the same data. Answers can still be wrong; check them there.
+- **What leaves the server:** names, ages and the numbers. Addresses, phone numbers, contacts, care and visit notes, and call scripts are removed first.
+- It's on when `OPENROUTER_API_KEY` is set; `CHAT_ENABLED=false` turns it off. Each question uses 1–6 free-model requests, which count against OpenRouter's daily limit for free models.
+- `POST /api/v1/chat` on the local port, `chat.py`, `tests/test_chat.py`.
+
+## Without the family (the demo)
+
+With `FAMILY_CALLS=false` in `.env` (decided 18 Dec) nobody in the family is called or put through to the room phone:
+
+| What happens | With the family (default) | `FAMILY_CALLS=false` |
+|---|---|---|
+| They need help, are hurt, can't get up, don't answer | The hospital and the family are called | Only the hospital line is called |
+| They fell, are not hurt, and can get up | The family is called (and put through, with the agent) | Closed without a call, flagged `fell_not_hurt` |
+| They said "I'm OK" twice but the radar saw no movement | The family is called | Closed without a call, flagged `ok_without_movement` |
+
+The flags show on the Incident page ("check on them"). Such incidents keep the outcome `family_only` in the data (a fall handled without the hospital), which the dashboard labels **Fell, not hurt**. The conversation agent gets its own instructions without the family. The banner on start says which mode is on (`Family:`). `tests/test_no_family.py`.
+
 ## Through the tunnel (CP1)
 
 1. Install Cloudflare's tunnel: `winget install --id Cloudflare.cloudflared`.

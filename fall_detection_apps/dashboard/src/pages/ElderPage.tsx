@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { familyOnlyLabel, settings } from "@/lib/settings";
 import { Link, useNavigate, useParams } from "react-router";
 import {
   CalendarCheck,
@@ -121,7 +122,7 @@ function InfoCard({ elder: e }: { elder: ElderDetail }) {
         <InfoRow icon={MapPin} label="Address">
           {e.address}
         </InfoRow>
-        {e.contacts.map((c) => (
+        {e.contacts.filter((c) => settings.family_calls || c.role !== "family").map((c) => (
           <InfoRow key={c.phone} icon={c.role === "hospital" ? Hospital : UserRound} label={c.role === "hospital" ? "Hospital line" : (c.relation ?? "Family")}>
             {c.role === "family" ? <span className="mr-2">{c.name}</span> : null}
             <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="tabular font-medium text-brand-ink hover:underline">
@@ -546,7 +547,7 @@ function StatsSection({ elder: e }: { elder: ElderDetail }) {
           <StatTile label="Confirmed falls" value={String(s.confirmed_falls.value)} delta={{ ...s.confirmed_falls, goodWhen: "down", periodLabel: prev }} />
           <StatTile label="False alarms" value={String(s.false_alarms.value)} delta={{ ...s.false_alarms, goodWhen: "down", periodLabel: prev }} />
           <StatTile label="Hospital calls" value={String(s.hospital_calls.value)} delta={{ ...s.hospital_calls, goodWhen: "down", periodLabel: prev }} />
-          <StatTile label="Family-only calls" value={String(s.family_only_calls.value)} delta={{ ...s.family_only_calls, goodWhen: "down", periodLabel: prev }} />
+          <StatTile label={familyOnlyLabel()} value={String(s.family_only_calls.value)} delta={{ ...s.family_only_calls, goodWhen: "down", periodLabel: prev }} />
           <StatTile
             label="Median answer time"
             value={formatDuration(s.median_answer_s.value)}

@@ -14,6 +14,10 @@ clear), calls, the incident timeline in SQLite, and live events for the dashboar
     asking, get_up, move_check -- the radar goes quiet --> escalated
     any open state -- staff resolve ---------------------> resolved
 
+With FAMILY_CALLS=false (the demo, decided 18 Dec) nobody in the family is called: escalating calls only the
+hospital line, and where the family would be called the incident closes instead, flagged for the staff
+(fell_not_hurt, ok_without_movement). Its outcome stays family_only: a fall handled without the hospital.
+
 Rules decide. Nothing here waits for an agent or the dashboard (HUB-5). Every timed step is saved
 with its incident (incidents.hub_json), so an incident resumes after a restart (HUB-4).
 
@@ -149,6 +153,7 @@ class Hub:
         self.listeners: list[Callable[[], None]] = []
         self.on_resolved: list[Callable[[str], None]] = []  # elder_id; the analyst agent looks again
         self.conversation = None  # ConversationAgent, set by build()
+        self.chat = None  # ChatAgent, the dashboard's data assistant, set by build()
         self.voice = None  # Voice (Kokoro), set by build(): prepares what the phone is about to say
         self.agent_mode = cfg.conversation_configured  # the simulator can switch it for new incidents
         self._tasks: set = set()
@@ -163,6 +168,11 @@ class Hub:
 
     def now(self) -> datetime:
         return self.clock.now()
+
+    @property
+    def family(self) -> bool:
+        """False: nobody in the family is called (FAMILY_CALLS=false, the demo)."""
+        return self.cfg.family_calls
 
     def set_speed(self, speed: str) -> None:
         if speed not in ("real", "fast"):
@@ -629,7 +639,7 @@ class Hub:
         if row["elder_id"] not in self.seed.live_elder_ids:
             return 409, "Simulated incidents are history; they can't be escalated."
         reason = f"The care team ({by}) called for help" + (f": {note}" if note else "")
-        sentence = msg.SAY["staff_escalate"]
+        sentence = msg.say("staff_escalate", self.family)
         run = self.runs.get(incident_id)
         if run is None:  # closed by itself: it opens again
             other = self.open_run(row["elder_id"])
@@ -693,7 +703,14 @@ class Hub:
         self.conn.execute("UPDATE incidents SET move_check_failures = ? WHERE id = ?",
                           (min(run.move_check_failures, 2), run.incident_id))
         if run.move_check_failures >= self.timers.move_check_failures_for_family:
-            self._family_only_no_movement(run)
+            if self.family:
+                self._family_only_no_movement(run)
+            else:
+                run.path = "no_movement"
+                self._add_flag(run.incident_id, "ok_without_movement")
+                self._close_without_calls(
+                    run, f"No movement after {run.move_check_failures} \"I'm OK\" answers: closed without a call, "
+                         "flagged for the care team to check on them", "ok_without_movement", msg.say("family_only", False))
         else:
             self._log(run.incident_id, "decision", "No movement seen: asking again",
                       {"from": "move_check", "to": "asking", "reason": "no_movement"})
@@ -707,7 +724,7 @@ class Hub:
         self._set_state(run, "escalated", outcome="escalated")
         run.timers = {}
         self._send_state(run)
-        self._say(run, sentence or msg.SAY["escalate"])
+        self._say(run, sentence or msg.say("escalate", self.family))
         self._save(run)
         self._start_calls(run.incident_id, run.elder_id, ("hospital", "family"), "escalation",
                           self._call_message(run.incident_id, "escalation", run), bridge_family=bridge_family)
@@ -716,6 +733,12 @@ class Hub:
 
     def _close_moved(self, run: Run) -> None:
         before = run.state
+        if run.path == "fell_ok" and not self.family:
+            self._add_flag(run.incident_id, "fell_not_hurt")
+            self._close_without_calls(
+                run, "Movement seen after they said they can get up: closed without a call, flagged for the care team",
+                "got_up", msg.say("family_only", False))
+            return
         if run.path == "fell_ok":
             self._log(run.incident_id, "decision", "Movement seen after they said they can get up: closed, and the family is called",
                       {"from": before, "to": "closed", "reason": "got_up"})
@@ -747,6 +770,17 @@ class Hub:
         self._finish(run, self.timers.clear_after_s * 2)
         self._start_calls(run.incident_id, run.elder_id, ("family",), "family_only",
                           self._call_message(run.incident_id, "family_only", run))
+        self._emit_incident(run, "updated")
+        self._emit_elder(run.elder_id)
+
+    def _close_without_calls(self, run: Run, text: str, reason: str, sentence: str) -> None:
+        """FAMILY_CALLS=false: where the family would be called, the incident closes without a call. Its flag
+        (set by the caller) shows the care team on the dashboard that someone should follow up."""
+        self._log(run.incident_id, "decision", text, {"from": run.state, "to": "closed", "reason": reason})
+        self._set_state(run, "closed", outcome="family_only", closed=True)
+        self._send_state(run, label=msg.label("family_only", False))
+        self._say(run, sentence)
+        self._finish(run, self.timers.clear_after_s * 2)
         self._emit_incident(run, "updated")
         self._emit_elder(run.elder_id)
 
@@ -906,12 +940,15 @@ class Hub:
     def _agent_decided(self, run: Run, r: dict, answer: dict) -> None:
         known = {k: (run.agent or {}).get(k, "unknown") for k in ("fell", "hurt", "can_get_up")}
         wanted = r["action"]
-        r = check_certainty(r, known, last_turn=run.turn >= self.cfg.conversation_max_turns)
+        r = check_certainty(r, known, last_turn=run.turn >= self.cfg.conversation_max_turns, family=self.family)
         heard = r["heard"] or answer.get("text") or ""
         run.history.append({"role": "elder", "text": heard})
         run.agent = {**{k: r[k] for k in ("assessment", "severity", "can_get_up", "fell", "hurt")}, "pain": r["hurt"]}
-        words = {"continue": "asks another question", "close": "closes it: they are OK",
-                 "call_family": "calls the family", "call_hospital_and_family": "calls the hospital and the family"}
+        words = ({"continue": "asks another question", "close": "closes it: they are OK",
+                  "call_family": "calls the family", "call_hospital_and_family": "calls the hospital and the family"}
+                 if self.family else
+                 {"continue": "asks another question", "close": "closes it: they are OK",
+                  "call_family": "closes it: they fell but are not hurt", "call_hospital_and_family": "calls the hospital"})
         self._log(run.incident_id, "agent",
                   (f'Heard "{heard}"' if heard else "Heard nothing clear")
                   + f": {r['assessment'].replace('_', ' ')}, severity {r['severity']}. Fell {r['fell']}, hurt {r['hurt']}, "
@@ -920,7 +957,8 @@ class Hub:
                    "can_get_up": r["can_get_up"], "action": wanted, "latency_ms": r.get("latency_ms"),
                    "model": self.conversation.model if self.conversation else None})
         if r.get("overruled"):
-            wanted_words = {"close": "close it", "call_family": "call only the family"}.get(wanted, wanted)
+            wanted_words = {"close": "close it", "call_family": "call only the family" if self.family
+                            else "close it as a fall without injury"}.get(wanted, wanted)
             self._log(run.incident_id, "decision",
                       f"Not certain yet, so the phone asks again: the agent wanted to {wanted_words} without clear answers"
                       if r["action"] == "continue" else "Still not certain on the last turn: calling for help",
@@ -931,8 +969,7 @@ class Hub:
             self._log(run.incident_id, "decision", f"The agent had not decided after {run.turn} turns: calling for help",
                       {"from": run.state, "to": "escalated", "reason": "agent_undecided"})
             self._escalate(run, "Their answers did not settle whether they are OK",
-                           sentence="I could not be sure you are safe, so I am calling the hospital and your family now. "
-                                    "Please stay still. I am staying here with you.", bridge_family=True)
+                           sentence=msg.say("undecided", self.family), bridge_family=True)
             self._start_companion(run)
         elif action == "continue":
             self._agent_ask(run, r["reply"])
@@ -946,6 +983,12 @@ class Hub:
             self._finish(run, self.timers.clear_after_s * 2)
             self._emit_incident(run, "updated")
             self._emit_elder(run.elder_id)
+        elif action == "call_family" and not self.family:
+            run.path = "agent_fell_ok"
+            self._add_flag(run.incident_id, "fell_not_hurt")
+            self._close_without_calls(
+                run, "The conversation agent closed it: they fell, are not hurt and can get up. Nobody is called; "
+                     "flagged for the care team", "agent_fell_ok", r["reply"])
         elif action == "call_family":
             run.path = "agent_family"
             self._log(run.incident_id, "decision",
@@ -1036,7 +1079,8 @@ class Hub:
         return {"check_in": run.companion_turns, "max": self.cfg.conversation_companion_max_turns,
                 "seconds_since_fall": max(0, round((now - run.fall_at).total_seconds())),
                 "seconds_since_help": max(0, round((now - (run.helped_at or now)).total_seconds())),
-                "help": ("the hospital and the family" if run.state == "escalated"
+                "help": ("the hospital line" if not self.family
+                         else "the hospital and the family" if run.state == "escalated"
                          else "the family only; the hospital was not called"),
                 "calls": calls, "notes": run.notes[-8:], "news": news, "moved": run.moved_since_fall,
                 "radar_online": self._radar_ok(run)}
@@ -1129,7 +1173,7 @@ class Hub:
 
     def _companion_failed(self, run: Run, why: str) -> None:
         run.companion_failures += 1
-        sentence = msg.SAY["help_connected"] if run.state == "escalated" else msg.SAY["companion_family"]
+        sentence = msg.SAY["help_connected"] if run.state == "escalated" else msg.say("companion_family", self.family)
         self._log(run.incident_id, "decision",
                   f"The conversation agent could not answer ({why[:120]}): the phone says a fixed sentence",
                   {"reason": "agent_failed", "companion": True})
@@ -1247,7 +1291,8 @@ class Hub:
             (elder_id, *roles),
         ).fetchall()
         allowed = self.seed.contact_ids.get(elder_id)  # live elders: only the contacts in the seed file
-        return [dict(r) for r in rows if allowed is None or r["id"] in allowed]
+        return [dict(r) for r in rows if (allowed is None or r["id"] in allowed)
+                and (self.family or r["role"] != "family")]  # FAMILY_CALLS=false: the family is never called
 
     def _call_message(self, incident_id: str, purpose: str, run: Run | None = None) -> str:
         row = self.conn.execute(
@@ -1444,8 +1489,10 @@ class Hub:
 
     def _state_payload(self, run: Run, label: str | None = None) -> dict:
         if label is None and run.state == "closed" and run.companion:
-            label = msg.LABEL["family_only"]  # decided, but the agent is still with them
-        return {"incident_id": run.incident_id, "state": run.state, "label": label or msg.LABEL.get(run.state, run.state)}
+            label = msg.label("family_only", self.family)  # decided, but the agent is still with them
+        if label is None:
+            label = msg.label(run.state, self.family) if run.state in msg.LABEL else run.state
+        return {"incident_id": run.incident_id, "state": run.state, "label": label}
 
     def _send_state(self, run: Run, label: str | None = None) -> None:
         self.to_phone(run.elder_id, "state", self._state_payload(run, label))

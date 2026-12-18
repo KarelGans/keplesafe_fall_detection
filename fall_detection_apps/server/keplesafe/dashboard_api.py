@@ -52,6 +52,15 @@ def create_dashboard_router(hub: Hub, analyst: Analyst) -> APIRouter:
             raise ApiError(404, "not_found", f"No elder {elder_id}.")
         return row
 
+    # ------------------------------------------------------------ settings the dashboard adapts to
+
+    @router.get("/settings")
+    async def settings():
+        """What this server does, so the dashboard can word itself to match (decided 18 Dec)."""
+        chat = getattr(hub, "chat", None)
+        return {"family_calls": hub.family, "real_calls": hub.caller.real,
+                "chat": {"enabled": bool(chat and chat.enabled), "model": chat.model if chat else None}}
+
     # ------------------------------------------------------------ elders
 
     def tile(row, t: datetime) -> dict:
@@ -359,7 +368,9 @@ def create_dashboard_router(hub: Hub, analyst: Analyst) -> APIRouter:
             + f": {nums['false_alarms']} false alarm{'' if nums['false_alarms'] == 1 else 's'}, "
             + f"{nums['confirmed_falls']} confirmed fall{'' if nums['confirmed_falls'] == 1 else 's'}, "
             + f"{nums['hospital_calls']} hospital call{'' if nums['hospital_calls'] == 1 else 's'} and "
-            + f"{nums['family_only_calls']} family-only call{'' if nums['family_only_calls'] == 1 else 's'}. "
+            + (f"{nums['family_only_calls']} family-only call{'' if nums['family_only_calls'] == 1 else 's'}. "
+               if hub.family else
+               f"{nums['family_only_calls']} fall{'' if nums['family_only_calls'] == 1 else 's'} without injury. ")
             + f"The next visit is due on {nv['date']}."
         )
         if use_agent:

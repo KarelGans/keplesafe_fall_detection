@@ -79,6 +79,9 @@ class Config:
     twilio_auth_token: str = ""
     twilio_from: str = ""
     drill_mode: bool = False
+    # False (the demo, decided 18 Dec): nobody in the family is called or put through to the room phone. A fall
+    # either closes (not a fall, or fell but not hurt: flagged for staff) or calls the hospital line.
+    family_calls: bool = True
     min_answer_confidence: float = 0.35
     openrouter_api_key: str = ""
     openrouter_model_analyst: str = ""
@@ -95,6 +98,10 @@ class Config:
     conversation_end_silence_s: float = 2.0
     conversation_max_turns: int = 6
     conversation_companion_max_turns: int = 12  # check-ins after help was called, then the phone stays quiet
+    # The data assistant on the dashboard (decided 18 Dec): answers staff questions with read-only lookups.
+    chat_enabled: bool = True
+    openrouter_model_chat: str = "nvidia/nemotron-3.5-super-vl:free"
+    chat_timeout_s: float = 60
     # The phone's voice: Kokoro on this laptop (keplesafe/voice.py). Off: the phone uses its own voice.
     voice_enabled: bool = True
     voice_name: str = "af_heart"
@@ -113,6 +120,10 @@ class Config:
     @property
     def analyst_configured(self) -> bool:
         return bool(self.openrouter_api_key and is_free_model(self.openrouter_model_analyst))
+
+    @property
+    def chat_configured(self) -> bool:
+        return bool(self.chat_enabled and self.openrouter_api_key and is_free_model(self.openrouter_model_chat))
 
     @property
     def conversation_configured(self) -> bool:
@@ -152,6 +163,7 @@ def load_config() -> Config:
         twilio_auth_token=env("TWILIO_AUTH_TOKEN") or "",
         twilio_from=env("TWILIO_FROM") or "",
         drill_mode=_bool(env("DRILL_MODE")),
+        family_calls=_bool(env("FAMILY_CALLS"), default=True),
         min_answer_confidence=float(env("MIN_ANSWER_CONFIDENCE") or d.min_answer_confidence),
         openrouter_api_key=env("OPENROUTER_API_KEY") or "",
         openrouter_model_analyst=env("OPENROUTER_MODEL_ANALYST") or "",
@@ -166,6 +178,9 @@ def load_config() -> Config:
         recordings_dir=_path(env("RECORDINGS_DIR"), None) if env("RECORDINGS_DIR") else None,
         conversation_max_turns=int(env("CONVERSATION_MAX_TURNS") or d.conversation_max_turns),
         conversation_companion_max_turns=int(env("CONVERSATION_COMPANION_MAX_TURNS") or d.conversation_companion_max_turns),
+        chat_enabled=_bool(env("CHAT_ENABLED"), default=True),
+        openrouter_model_chat=env("OPENROUTER_MODEL_CHAT") or d.openrouter_model_chat,
+        chat_timeout_s=float(env("CHAT_TIMEOUT_S") or d.chat_timeout_s),
         voice_enabled=_bool(env("VOICE_ENABLED"), default=True),
         voice_name=env("VOICE_NAME") or d.voice_name,
         voice_speed=float(env("VOICE_SPEED") or d.voice_speed),

@@ -18,7 +18,7 @@ from .config import Config
 from .dashboard_api import create_dashboard_router
 from .errors import ApiError, install_error_handlers
 from .hub import Hub
-from .schemas import EscalateIn, IncidentView, OpenIncidentRow, ResolveIn
+from .schemas import ChatIn, EscalateIn, IncidentView, OpenIncidentRow, ResolveIn
 from .simulator import Simulator
 from .web import NO_TELEMETRY, SSE_HEADERS, sse_events
 
@@ -94,6 +94,22 @@ def create_local_app(hub: Hub, cfg: Config, sim: Simulator, public_app: FastAPI,
         hub.dashboard_queues.add(queue)
         return StreamingResponse(sse_events(queue, on_close=lambda: hub.dashboard_queues.discard(queue)),
                                  media_type="text/event-stream", headers=SSE_HEADERS)
+
+    @app.post("/api/v1/chat", tags=["dashboard"],
+              responses={502: {"description": "OpenRouter failed"}, 503: {"description": "The assistant is off"}})
+    async def chat(body: ChatIn):
+        """The data assistant (decided 18 Dec): answers the last question with read-only lookups of this API.
+        It can take up to a minute or two. Answer: {reply, used: [{tool, args}], model, ms}."""
+        if hub.chat is None or not hub.chat.enabled:
+            raise ApiError(503, "assistant_off", "The data assistant is off: it needs OPENROUTER_API_KEY and a free "
+                                                 "OPENROUTER_MODEL_CHAT in .env, and CHAT_ENABLED not false.")
+        history = [m.model_dump() for m in body.messages]
+        if not history or history[-1]["role"] != "user":
+            raise ApiError(422, "invalid_body", "messages: the last one must be the question (role user)")
+        try:
+            return await hub.chat.ask(history)
+        except RuntimeError as e:
+            raise ApiError(502, "assistant_failed", f"The assistant could not answer: {e}") from None
 
     app.include_router(create_dashboard_router(hub, analyst))
     app.include_router(sim.router)

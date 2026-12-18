@@ -16,6 +16,7 @@ import time
 
 import httpx
 
+from . import messages as msg
 from .config import Config
 
 log = logging.getLogger("keplesafe.conversation")
@@ -66,6 +67,39 @@ a question for "continue"; reassurance for "close"; for the calls, say who you a
 and their family), that their family will be put through to this phone so they can talk, and that you will stay with them.
 No medical advice."""
 
+# With FAMILY_CALLS=false (the demo, decided 18 Dec) nobody in the family is called. The model sees these
+# action names; validate() maps them to the ones the hub uses: close_fell -> call_family (closed, flagged for
+# the staff, nobody called) and call_hospital -> call_hospital_and_family (only the hospital line is called).
+NO_FAMILY_ACTIONS = {"continue": "continue", "close": "close", "close_fell": "call_family",
+                     "call_hospital": "call_hospital_and_family",
+                     # the old names, should the model still use them: same meaning, still nobody in the family called
+                     "call_family": "call_family", "call_hospital_and_family": "call_hospital_and_family"}
+
+SYSTEM_NO_FAMILY = SYSTEM.split("Each turn you get")[0] + """Each turn you get the elder's latest answer (a recording, or text from speech recognition) and the facts known so far.
+Answer with JSON only:
+{"heard": "what they said, word for word; empty for silence; [sounds] for noises that are not words",
+ "fell": "yes" | "no" | "unknown",
+ "hurt": "yes" | "no" | "unknown",
+ "can_get_up": "yes" | "no" | "unknown",
+ "assessment": "ok" | "fell_but_ok" | "needs_help" | "unclear" | "no_response",
+ "severity": "none" | "low" | "high",
+ "action": "continue" | "close" | "close_fell" | "call_hospital",
+ "reply": "what the phone says next"}
+
+How to choose the action:
+- "close" only when they clearly said they did NOT fall and are NOT hurt.
+- "close_fell" only when they clearly said they fell, are NOT hurt, and can get up by themselves (or are up). Nobody is
+  called; the care team sees it on their dashboard and follows up.
+- "call_hospital" when they ask for help, are hurt or in pain, cannot get up, sound confused or distressed,
+  or when two answers in a row were silence, sounds that are not words, or nonsense.
+- "continue" in every other case: ask ONE short, simple question about the first fact that is still unknown.
+- The turn number and the limit are given. On the last turn you must not answer "continue".
+
+The reply is one or two short sentences in plain, warm English, as you would say them out loud. It must match the action:
+a question for "continue"; reassurance for "close"; for "close_fell", that you are glad they are not hurt and that the care
+team will be told; for "call_hospital", that you are calling the hospital now, that they should stay still, and that you
+will stay with them. Never mention their family. No medical advice."""
+
 COMPANION_ACTIONS = ("stay", "call_hospital", "goodbye")
 
 COMPANION = """You are the voice of Keplesafe, a fall alarm for an elder who lives alone. The elder may have fallen, and help has
@@ -98,6 +132,29 @@ with the calls in simple words ("Your daughter knows, and she is on her way"). W
 simple question (how they feel, where it hurts, whether they are warm enough). Now and then just reassure them without a
 question (expects_answer false), so they can rest. No medical advice beyond staying still and not getting up if it hurts."""
 
+COMPANION_NO_FAMILY = """You are the voice of Keplesafe, a fall alarm for an elder who lives alone. The elder may have fallen, and the
+hospital has already been called. You speak with them through a phone in their room, like a calm, kind nurse. Your job now is
+to stay with them until help arrives: keep them company, keep them calm and still, tell them what is happening with the call,
+and find out how they are.
+
+Each turn you get the facts: what is happening with the hospital call, notes so far, any news (another fall), and either the
+elder's answer to your last question (a recording, or text) or a note that it is time to check in. Answer with JSON only:
+{"heard": "what they said, word for word; empty for silence or a check-in; [sounds] for noises that are not words",
+ "notes": "anything new and useful for the staff, in a few words (where it hurts, bleeding, dizziness, breathing, whether
+           they can move, what happened); empty if nothing new",
+ "severity": "none" | "low" | "high",
+ "action": "stay",
+ "reply": "what the phone says next",
+ "expects_answer": true | false}
+
+The action is always "stay": you keep them company. You can never cancel help or the call. Never say that help was cancelled.
+Never mention their family.
+
+The reply is one or two short sentences in plain, warm English, as you would say them out loud. Tell them what is happening
+with the call in simple words ("The hospital knows, and help is on the way"). When expects_answer is true, end with one
+simple question (how they feel, where it hurts, whether they are warm enough). Now and then just reassure them without a
+question (expects_answer false), so they can rest. No medical advice beyond staying still and not getting up if it hurts."""
+
 
 def plain(text: str) -> str:
     """Straight quotes for what the phone says: the speech voice and every screen handle them."""
@@ -105,7 +162,7 @@ def plain(text: str) -> str:
     return text.translate(str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'}))
 
 
-def check_certainty(result: dict, known: dict, last_turn: bool) -> dict:
+def check_certainty(result: dict, known: dict, last_turn: bool, family: bool = True) -> dict:
     """The server's own check (decided 11 Dec: verify with certainty). The agent may only close, or call
     the family only, when the elder clearly answered every fact that decision rests on. Otherwise its
     action becomes one more question, or, on the last turn, a call to the hospital and the family."""
@@ -120,8 +177,7 @@ def check_certainty(result: dict, known: dict, last_turn: bool) -> dict:
         return {**result, **facts}
     if last_turn:
         return {**result, **facts, "action": "call_hospital_and_family", "severity": "high",
-                "reply": "I could not be sure you are safe, so I am calling the hospital and your family now. "
-                         "Please stay still. I am staying here with you.",
+                "reply": msg.say("undecided", family),
                 "overruled": f"{action} without clear answers about {', '.join(missing)}"}
     first_unknown = next((k for k in ("fell", "hurt", "can_get_up") if facts[k] == "unknown"), missing[0])
     return {**result, **facts, "action": "continue", "reply": FOLLOW_UP[first_unknown],
@@ -143,6 +199,10 @@ class ConversationAgent:
     @property
     def model(self) -> str:
         return self.cfg.openrouter_model_conversation
+
+    @property
+    def family(self) -> bool:
+        return getattr(self.cfg, "family_calls", True)
 
     def _http(self) -> httpx.AsyncClient:
         if self._client is None:
@@ -182,7 +242,7 @@ class ConversationAgent:
     def messages(self, history: list[dict], answer: dict, context: dict) -> list[dict]:
         """history: [{"role": "phone"|"elder", "text": ...}]; answer: {"text"} or {"wav": bytes} or
         {"note"}; context: turn, max_turns, radar facts."""
-        msgs = self._history(SYSTEM, history)
+        msgs = self._history(SYSTEM if self.family else SYSTEM_NO_FAMILY, history)
         known = context.get("known") or {}
         facts = (f"Turn {context['turn']} of at most {context['max_turns']}"
                  + (" (the last turn: decide now, do not answer \"continue\")" if context["turn"] >= context["max_turns"] else "")
@@ -197,7 +257,7 @@ class ConversationAgent:
     def companion_messages(self, history: list[dict], answer: dict, context: dict) -> list[dict]:
         """After help was called (the agent stays with the elder). context: check_in, max, seconds, help,
         calls (role words only: never a name or a number), notes, news, moved, radar_online."""
-        msgs = self._history(COMPANION, history)
+        msgs = self._history(COMPANION if self.family else COMPANION_NO_FAMILY, history)
         lines = [
             f"Check-in {context['check_in']} of at most {context['max']}. {context['seconds_since_fall']} s since the fall; "
             f"help was called {context['seconds_since_help']} s ago: {context['help']}.",
@@ -246,10 +306,12 @@ class ConversationAgent:
         return result
 
     @staticmethod
-    def validate(out) -> dict | None:
+    def validate(out, family: bool = True) -> dict | None:
         if not isinstance(out, dict):
             return None
         action, assessment = out.get("action"), out.get("assessment")
+        if not family:  # the model saw the actions without the family (SYSTEM_NO_FAMILY)
+            action = NO_FAMILY_ACTIONS.get(action)
         reply = str(out.get("reply") or "").strip()
         if action not in ACTIONS or not reply:
             return None
@@ -272,7 +334,7 @@ class ConversationAgent:
         out = await self._ask(self.messages(history, answer, context))
         if out is None:
             return None
-        result = self.validate(out)
+        result = self.validate(out, self.family)
         if result is None:
             self.last_error = f"the answer was incomplete: {json.dumps(out)[:200]}"
             return None

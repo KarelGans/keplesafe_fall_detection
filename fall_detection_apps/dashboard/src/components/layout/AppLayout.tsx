@@ -8,6 +8,8 @@ import { enableSound, playChime, setMuted, useSoundState } from "@/lib/sound";
 import { formatTime } from "@/lib/format";
 import { ROOM_LABEL } from "@/lib/colors";
 import type { OpenIncident, Status } from "@/lib/types";
+import { helpWords } from "@/lib/settings";
+import { ChatPanel } from "@/components/ChatPanel";
 import { cn } from "@/lib/utils";
 
 export function AppLayout() {
@@ -25,6 +27,7 @@ export function AppLayout() {
       <main className="mx-auto max-w-[1600px] px-6 py-6">
         <Outlet />
       </main>
+      <ChatPanel />
     </div>
   );
 }
@@ -114,7 +117,7 @@ function bannerStatus(i: OpenIncident): Status {
 }
 
 function bannerText(i: OpenIncident): string {
-  if (i.state === "escalated") return i.nobody_reached ? "Nobody could be reached. Call the contacts now." : "Calling the hospital and family.";
+  if (i.state === "escalated") return i.nobody_reached ? "Nobody could be reached. Call the contacts now." : `Calling ${helpWords()}.`;
   if (i.state === "move_check") return "Checking for movement.";
   if (i.state === "get_up") return "Asking whether they can get up.";
   return "Asking whether they are OK.";

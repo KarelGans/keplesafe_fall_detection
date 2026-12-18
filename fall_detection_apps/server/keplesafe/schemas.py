@@ -166,6 +166,15 @@ class OpenIncidentRow(IncidentRow):
     nobody_reached: bool
 
 
+class ChatMessage(_In):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatIn(_In):
+    messages: list[ChatMessage] = Field(min_length=1, max_length=40)
+
+
 class EscalateIn(_In):
     escalated_by: str = Field(min_length=1, max_length=100, examples=["Amy"])
     note: str = Field(default="", max_length=2000, examples=["She sounds confused on the recording"])
