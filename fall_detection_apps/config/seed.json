@@ -1,0 +1,72 @@
+{
+  "_readme": [
+    "The live elders. Everyone in this file is live; every other elder in the database is simulated.",
+    "On its first start the server copies this file to config/seed.json and puts new random keys in it.",
+    "config/seed.json holds phone numbers and keys: keep it out of git.",
+    "Before turning on Twilio, put the two demo phones' numbers in 'contacts'. The number 119 is refused.",
+    "Timers are in seconds (docs/REQUIREMENTS.md section 5.2)."
+  ],
+  "elders": [
+    {
+      "id": "e-01",
+      "name": "Mei Lin",
+      "age": 78,
+      "address": "12 Daxue Rd, East Dist., Hsinchu",
+      "notes": "Uses a walker.",
+      "visit_interval_days": 30,
+      "last_visit": {
+        "date": "2026-11-20",
+        "visitor": "Amy",
+        "type": "care"
+      },
+      "rooms": [
+        {
+          "id": "r-01",
+          "room_name": "bedroom"
+        }
+      ],
+      "devices": [
+        {
+          "id": "radar-01",
+          "kind": "radar",
+          "room_id": "r-01",
+          "key": "dwa8-feux-x3m5-dqb7"
+        },
+        {
+          "id": "phone-01",
+          "kind": "phone",
+          "token": "zxp9-e95p-3e77-7aw7"
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-01",
+          "name": "Hospital line",
+          "relation": "Hospital",
+          "phone": "+886900000002",
+          "role": "hospital"
+        },
+        {
+          "id": "c-02",
+          "name": "Lin Hui",
+          "relation": "Daughter",
+          "phone": "+886900000001",
+          "role": "family"
+        }
+      ]
+    }
+  ],
+  "timers": {
+    "ask_timeout_s": 60,
+    "ask_reminder_s": 30,
+    "get_up_timeout_s": 60,
+    "move_check_still_s": 60,
+    "move_check_moved_s": 300,
+    "move_check_failures_for_family": 2,
+    "radar_offline_s": 10,
+    "phone_offline_s": 90,
+    "call_attempts": 3,
+    "call_backoff_s": 2,
+    "call_timeout_s": 10
+  }
+}
