@@ -71,9 +71,9 @@ def test_a_fall_asks_for_a_recorded_answer(agent_rig):
     rig = agent_rig()
     rig.fall()
     p = prompt_of(rig)
-    assert p["answer_with"] == "audio" and p["say"] == msg.SAY["ask_first"]
-    # wait up to 15 s for a voice, then record until 2 s of quiet, at most 15 s of talking (decided 11 Dec)
-    assert (p["listen_s"], p["talk_s"], p["end_silence_s"]) == (15, 15, 2.0)
+    assert p["answer_with"] == "audio" and p["say"] == msg.SAY["agent_first"]
+    # wait up to 10 s for a voice, then record until 1.5 s of quiet, at most 15 s of talking (shorter since 19 Dec)
+    assert (p["listen_s"], p["talk_s"], p["end_silence_s"]) == (10, 15, 1.5)
     assert list(rig.hub.open_run("e-01").timers) == ["reply_wait"]
 
 
@@ -142,9 +142,9 @@ def test_typed_answers_go_to_the_agent_too(agent_rig):
 def test_no_recording_from_the_phone_is_a_turn_the_agent_decides(agent_rig):
     rig = agent_rig(decision("call_hospital_and_family", "no_response", "I am calling for help.", severity="high"))
     rig.fall()
-    rig.wait(64)
-    assert rig.state() == "asking"  # still waiting: up to 15 s for a voice and 15 s of talking
-    rig.wait(2)  # 8 s speaking + 15 s waiting + 15 s talking + 2 s quiet + 25 s grace
+    rig.wait(57)
+    assert rig.state() == "asking"  # still waiting: up to 10 s for a voice and 15 s of talking
+    rig.wait(3)  # 8 s speaking + 10 s waiting + 15 s talking + 1.5 s quiet + 25 s grace = 59.5 s
     assert rig.state() == "escalated"
     assert "No recording arrived" in rig.hub.conversation.calls[0]["answer"]["note"]
     assert any(t["text"] == "(no recording arrived from the phone)" for t in rig.incident()["timeline"])
@@ -251,7 +251,7 @@ def test_hello_can_you_hear_me_does_not_close_it(agent_rig):
     rig.fall()
     audio(rig)
     run = rig.hub.open_run("e-01")
-    assert run.state == "asking" and run.prompt["say"].startswith("I want to be sure you are safe. Did you fall")
+    assert run.state == "asking" and run.prompt["say"].startswith("Did you fall just now?")
     assert any(t["text"].startswith("Not certain yet") for t in rig.incident()["timeline"])
 
 

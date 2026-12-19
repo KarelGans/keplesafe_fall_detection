@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import re
 import time
 
 import httpx
@@ -25,9 +26,9 @@ ASSESSMENTS = ("ok", "fell_but_ok", "needs_help", "unclear", "no_response")
 ACTIONS = ("continue", "close", "call_family", "call_hospital_and_family")
 SEVERITIES = ("none", "low", "high")
 TRI = ("yes", "no", "unknown")
-FOLLOW_UP = {  # what to ask when the agent wanted to act before the facts were clear
-    "fell": "I want to be sure you are safe. Did you fall just now? Please tell me what happened.",
-    "hurt": "Are you hurt anywhere, or in any pain?",
+FOLLOW_UP = {  # what to ask when the agent wanted to act before the facts were clear (short since 19 Dec)
+    "fell": "Did you fall just now?",
+    "hurt": "Are you hurt anywhere?",
     "can_get_up": "Can you get up by yourself?",
 }
 
@@ -59,10 +60,11 @@ How to choose the action:
 - "call_family" only when they clearly said they fell, are NOT hurt, and can get up by themselves (or are up).
 - "call_hospital_and_family" when they ask for help, are hurt or in pain, cannot get up, sound confused or distressed,
   or when two answers in a row were silence, sounds that are not words, or nonsense.
-- "continue" in every other case: ask ONE short, simple question about the first fact that is still unknown.
+- "continue" in every other case: ask about the facts that are still unknown, in one very short question of at most
+  8 words. You may ask two at once: "Are you hurt? Can you get up?" Never ask again what they already answered.
 - The turn number and the limit are given. On the last turn you must not answer "continue".
 
-The reply is one or two short sentences in plain, warm English, as you would say them out loud. It must match the action:
+The reply is ONE short sentence in plain, warm English, as you would say it out loud: at most 12 words. It must match the action:
 a question for "continue"; reassurance for "close"; for the calls, say who you are calling (their family, or the hospital
 and their family), that their family will be put through to this phone so they can talk, and that you will stay with them.
 No medical advice."""
@@ -92,13 +94,26 @@ How to choose the action:
   called; the care team sees it on their dashboard and follows up.
 - "call_hospital" when they ask for help, are hurt or in pain, cannot get up, sound confused or distressed,
   or when two answers in a row were silence, sounds that are not words, or nonsense.
-- "continue" in every other case: ask ONE short, simple question about the first fact that is still unknown.
+- "continue" in every other case: ask about the facts that are still unknown, in one very short question of at most
+  8 words. You may ask two at once: "Are you hurt? Can you get up?" Never ask again what they already answered.
 - The turn number and the limit are given. On the last turn you must not answer "continue".
 
-The reply is one or two short sentences in plain, warm English, as you would say them out loud. It must match the action:
+The reply is ONE short sentence in plain, warm English, as you would say it out loud: at most 12 words. It must match the action:
 a question for "continue"; reassurance for "close"; for "close_fell", that you are glad they are not hurt and that the care
 team will be told; for "call_hospital", that you are calling the hospital now, that they should stay still, and that you
 will stay with them. Never mention their family. No medical advice."""
+
+
+def decision_prompt(family: bool = True, companion: bool = True) -> str:
+    """The system prompt for deciding. Without the companion the phone goes quiet after the decision, so the
+    agent must not say it will stay with them."""
+    if companion:
+        return SYSTEM if family else SYSTEM_NO_FAMILY
+    if family:
+        return re.sub(r",\s+and\s+that\s+you\s+will\s+stay\s+with\s+them\.", ".", SYSTEM)
+    return re.sub(r",\s+that\s+they\s+should\s+stay\s+still,\s+and\s+that\s+you\s+will\s+stay\s+with\s+them\.",
+                  " and that they should stay still.", SYSTEM_NO_FAMILY)
+
 
 COMPANION_ACTIONS = ("stay", "call_hospital", "goodbye")
 
@@ -162,7 +177,7 @@ def plain(text: str) -> str:
     return text.translate(str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'}))
 
 
-def check_certainty(result: dict, known: dict, last_turn: bool, family: bool = True) -> dict:
+def check_certainty(result: dict, known: dict, last_turn: bool, family: bool = True, companion: bool = True) -> dict:
     """The server's own check (decided 11 Dec: verify with certainty). The agent may only close, or call
     the family only, when the elder clearly answered every fact that decision rests on. Otherwise its
     action becomes one more question, or, on the last turn, a call to the hospital and the family."""
@@ -177,10 +192,11 @@ def check_certainty(result: dict, known: dict, last_turn: bool, family: bool = T
         return {**result, **facts}
     if last_turn:
         return {**result, **facts, "action": "call_hospital_and_family", "severity": "high",
-                "reply": msg.say("undecided", family),
+                "reply": msg.undecided(family, companion),
                 "overruled": f"{action} without clear answers about {', '.join(missing)}"}
-    first_unknown = next((k for k in ("fell", "hurt", "can_get_up") if facts[k] == "unknown"), missing[0])
-    return {**result, **facts, "action": "continue", "reply": FOLLOW_UP[first_unknown],
+    # Ask about every fact the decision still needs at once (19 Dec: fewer turns), in the order fell, hurt, get up.
+    unknown = [k for k in needs if facts[k] == "unknown"] or [missing[0]]
+    return {**result, **facts, "action": "continue", "reply": " ".join(FOLLOW_UP[k] for k in unknown),
             "overruled": f"{action} without clear answers about {', '.join(missing)}"}
 
 
@@ -203,6 +219,10 @@ class ConversationAgent:
     @property
     def family(self) -> bool:
         return getattr(self.cfg, "family_calls", True)
+
+    @property
+    def companion(self) -> bool:
+        return getattr(self.cfg, "conversation_companion", True)
 
     def _http(self) -> httpx.AsyncClient:
         if self._client is None:
@@ -242,7 +262,7 @@ class ConversationAgent:
     def messages(self, history: list[dict], answer: dict, context: dict) -> list[dict]:
         """history: [{"role": "phone"|"elder", "text": ...}]; answer: {"text"} or {"wav": bytes} or
         {"note"}; context: turn, max_turns, radar facts."""
-        msgs = self._history(SYSTEM if self.family else SYSTEM_NO_FAMILY, history)
+        msgs = self._history(decision_prompt(self.family, self.companion), history)
         known = context.get("known") or {}
         facts = (f"Turn {context['turn']} of at most {context['max_turns']}"
                  + (" (the last turn: decide now, do not answer \"continue\")" if context["turn"] >= context["max_turns"] else "")

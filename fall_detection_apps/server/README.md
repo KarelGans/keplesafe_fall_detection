@@ -176,15 +176,17 @@ On the radar PC:
 
 ## The conversation agent (talking with the elder)
 
-With `CONVERSATION_AGENT_ENABLED=true` in `.env` (it is on now), a fall starts a conversation instead of the fixed questions:
+With `CONVERSATION_AGENT_ENABLED=true` in `.env` (it is on now), a fall starts a conversation instead of the fixed questions.
 
-1. The phone says the fixed first question, then **records** the answer and sends the recording. It **waits up to 15 s for your voice** (a bang or a fan doesn't count), then records **until you have been quiet for 2 s**, at most 15 s of talking (decided 11 Dec). The screen says "Listening…", then "I hear you… Take your time."
+**Shorter since 19 Dec (branch `phone_revision`):** the first question is "Possible fall detected. Did you fall? Are you hurt?"; the agent answers in one short sentence and asks the missing facts together ("Are you hurt anywhere? Can you get up by yourself?"); it decides within 3 answers; the phone waits quietly while it thinks; and once it has decided, the phone says so and goes quiet: no check-ins. `CONVERSATION_FILLER=true`, `CONVERSATION_COMPANION=true` and `CONVERSATION_MAX_TURNS=6` bring back the old behaviour (points 2, 4 and 6 below).
+
+1. The phone says the fixed first question, then **records** the answer and sends the recording. It **waits up to 10 s for your voice** (a bang or a fan doesn't count), then records **until you have been quiet for 1.5 s**, at most 15 s of talking (shorter since 19 Dec; was 15 s and 2 s). The screen says "Listening…", then "I hear you… Take your time."
    - **Every recording is kept** on this laptop (`server/data/recordings/`), and the Incident page plays them. Resolving an incident as **not a fall deletes them**; a real fall or unknown keeps them.
-2. The free model `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` hears it, with the conversation so far, and decides. While it thinks (5–30 s), the phone says "One moment, please."
+2. The free model `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` hears it, with the conversation so far, and decides. While it thinks (5–30 s), the phone waits quietly (with `CONVERSATION_FILLER=true` it says "One moment, please.").
 3. Its decision: ask one more question, close the incident (they're OK), call the family only, or call the hospital and the family. Silence or nonsense twice means the hospital and the family.
-4. **It must be certain.** It establishes three facts: did they fall, are they hurt, and can they get up. A greeting or an off-topic answer ("Hello, can you hear me?") answers none of them, so it acknowledges it and asks again. The server enforces this whatever the model says: it closes only after "I didn't fall" and "I'm not hurt", and calls the family only after "I fell", "I'm not hurt" and "I can get up". If it is still not certain after 6 turns, the hospital and family are called.
+4. **It must be certain.** It establishes three facts: did they fall, are they hurt, and can they get up. A greeting or an off-topic answer ("Hello, can you hear me?") answers none of them, so it acknowledges it and asks again. The server enforces this whatever the model says: it closes only after "I didn't fall" and "I'm not hurt", and calls the family only after "I fell", "I'm not hurt" and "I can get up". If it is still not certain after 3 answers (`CONVERSATION_MAX_TURNS`), the hospital is called.
 5. If OpenRouter fails, the fixed rules take over (the questions and timers above).
-6. **Once it has called for help, it stays with the elder** (decided 11 Dec):
+6. **With `CONVERSATION_COMPANION=true`, once it has called for help, it stays with the elder** (decided 11 Dec; off since 19 Dec):
    - it tells them who it is calling, that their family will be put through to this phone, and that it is staying;
    - the family's call is **put through to the room phone**: the phone says "Your daughter, Lin Hui, is on the line now…" and shows **On the line: Lin Hui (daughter)**. The agent keeps quiet while they talk. Today this is a pretend call: it "talks" for 40 s (12 s with fast timers), and nobody speaks;
    - before and after, it **checks in every 40 s** (15 s fast): it tells them how the calls are going and, every other time or so, asks how they feel and records the answer;

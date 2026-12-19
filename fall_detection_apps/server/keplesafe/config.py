@@ -93,10 +93,16 @@ class Config:
     conversation_timeout_s: float = 45
     # How the phone records each answer (decided 11 Dec): it waits up to listen_s for a voice, then records
     # until the elder has been quiet for end_silence_s, or has talked for talk_s.
-    conversation_listen_s: int = 15
+    # Shorter since 19 Dec: 10 s to start answering (was 15), 1.5 s of quiet ends the answer (was 2.0), and at most
+    # 3 answers before it decides (was 6).
+    conversation_listen_s: int = 10
     conversation_talk_s: int = 15
-    conversation_end_silence_s: float = 2.0
-    conversation_max_turns: int = 6
+    conversation_end_silence_s: float = 1.5
+    conversation_max_turns: int = 3
+    # Off since 19 Dec (branch phone_revision): no "One moment, please." while the agent thinks, and no staying with
+    # the elder after the decision (no check-ins); the phone says the decision and is quiet.
+    conversation_filler: bool = False
+    conversation_companion: bool = False
     conversation_companion_max_turns: int = 12  # check-ins after help was called, then the phone stays quiet
     # The data assistant on the dashboard (decided 18 Dec): answers staff questions with read-only lookups.
     chat_enabled: bool = True
@@ -178,6 +184,8 @@ def load_config() -> Config:
         recordings_dir=_path(env("RECORDINGS_DIR"), None) if env("RECORDINGS_DIR") else None,
         conversation_max_turns=int(env("CONVERSATION_MAX_TURNS") or d.conversation_max_turns),
         conversation_companion_max_turns=int(env("CONVERSATION_COMPANION_MAX_TURNS") or d.conversation_companion_max_turns),
+        conversation_filler=_bool(env("CONVERSATION_FILLER"), default=d.conversation_filler),
+        conversation_companion=_bool(env("CONVERSATION_COMPANION"), default=d.conversation_companion),
         chat_enabled=_bool(env("CHAT_ENABLED"), default=True),
         openrouter_model_chat=env("OPENROUTER_MODEL_CHAT") or d.openrouter_model_chat,
         chat_timeout_s=float(env("CHAT_TIMEOUT_S") or d.chat_timeout_s),

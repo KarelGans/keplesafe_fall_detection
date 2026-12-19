@@ -405,7 +405,7 @@ class Hub:
             self.runs[incident_id] = run
             if self.agent_mode and self.conversation is not None and self.conversation.enabled:
                 run.mode = "agent"
-                self._agent_ask(run, msg.SAY["ask_first"])
+                self._agent_ask(run, msg.SAY["agent_first"])
             else:
                 self._enter_asking(run, msg.SAY["ask_first"])
         self._emit_incident(run, "started")
@@ -895,7 +895,7 @@ class Hub:
         self.conn.execute("UPDATE incidents SET current_prompt_id = NULL WHERE id = ?", (run.incident_id,))
         timeout = (self.conversation.cfg.conversation_timeout_s if self.conversation else 45) + 15
         run.timers = {"agent_wait": self.now() + _td(timeout)}
-        if filler:
+        if filler and self.cfg.conversation_filler:  # off since 19 Dec: the phone waits quietly
             self.to_phone(run.elder_id, "say", {"incident_id": run.incident_id, "say": self.FILLER})
         self._save(run)
         if run.companion:
@@ -940,7 +940,8 @@ class Hub:
     def _agent_decided(self, run: Run, r: dict, answer: dict) -> None:
         known = {k: (run.agent or {}).get(k, "unknown") for k in ("fell", "hurt", "can_get_up")}
         wanted = r["action"]
-        r = check_certainty(r, known, last_turn=run.turn >= self.cfg.conversation_max_turns, family=self.family)
+        r = check_certainty(r, known, last_turn=run.turn >= self.cfg.conversation_max_turns, family=self.family,
+                            companion=self.cfg.conversation_companion)
         heard = r["heard"] or answer.get("text") or ""
         run.history.append({"role": "elder", "text": heard})
         run.agent = {**{k: r[k] for k in ("assessment", "severity", "can_get_up", "fell", "hurt")}, "pain": r["hurt"]}
@@ -969,7 +970,7 @@ class Hub:
             self._log(run.incident_id, "decision", f"The agent had not decided after {run.turn} turns: calling for help",
                       {"from": run.state, "to": "escalated", "reason": "agent_undecided"})
             self._escalate(run, "Their answers did not settle whether they are OK",
-                           sentence=msg.say("undecided", self.family), bridge_family=True)
+                           sentence=msg.undecided(self.family, self.cfg.conversation_companion), bridge_family=True)
             self._start_companion(run)
         elif action == "continue":
             self._agent_ask(run, r["reply"])
@@ -1023,7 +1024,8 @@ class Hub:
     COMPANION_FIRST_S = 10  # the first check-in, once the decision has been said
 
     def _start_companion(self, run: Run) -> None:
-        if self.conversation is None or run.incident_id not in self.runs:
+        # Off since 19 Dec (CONVERSATION_COMPANION): once it has decided, the phone says so and goes quiet.
+        if self.conversation is None or run.incident_id not in self.runs or not self.cfg.conversation_companion:
             return
         run.companion, run.companion_turns, run.companion_silent, run.companion_failures = True, 0, 0, 0
         run.helped_at = self.now()

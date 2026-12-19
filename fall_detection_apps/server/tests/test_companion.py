@@ -15,6 +15,13 @@ from .conftest import Rig
 from .test_conversation import ScriptedAgent, audio, decision, prompt_of
 
 
+@pytest.fixture(autouse=True)
+def companion_on(cfg):
+    """These tests are about the companion, which is off by default since 19 Dec (CONVERSATION_COMPANION)."""
+    cfg.conversation_companion = True
+    cfg.conversation_filler = True
+
+
 class CompanionAgent(ScriptedAgent):
     """Decides with `decisions`, then keeps company with `visits` (None = OpenRouter failed)."""
 
