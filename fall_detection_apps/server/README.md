@@ -327,6 +327,5 @@ If you change a token in `seed.json`, pair the phone again.
 
 - **Real phone calls (CP3).** Every call is a pretend call until Twilio is added. The rest of the call handling already works.
 - **The real family bridge.** Putting the family through to the room phone is simulated; with Twilio it becomes a conference the room phone joins (docs/API.md §5.1b).
-- **The detector service on the radar PC** (`edge/detector_service.py`). `fake_radar.py` stands in for it.
 - **The dashboard extras (dark theme, search) and push wake-up.** Not planned for Friday.
 - **The conversation agent on the real phone.** It works in Chrome; the installed app records with expo-audio's stream, which only the APK can test.
