@@ -10,11 +10,11 @@ A radar on the wall notices when an elder falls. The phone in their room asks ou
 | [fall_detection_apps/server](fall_detection_apps/server) | **Server and API:** handles every fall and stores the history |
 | [fall_detection_apps/phone-app](fall_detection_apps/phone-app) | **Phone hub:** talks with the elder |
 | [fall_detection_apps/dashboard](fall_detection_apps/dashboard) | **Monitor:** the staff dashboard |
-| [fall_detection_apps/edge](fall_detection_apps/edge) | `fake_radar.py`, which stands in for the radar PC |
+| [fall_detection_apps/edge](fall_detection_apps/edge) | **Radar PC:** `detector_service.py` sends the model's falls to the server; `fake_radar.py` stands in for it. [Run the radar on another laptop](fall_detection_apps/edge/setup_sensor_new_pc.md) |
 | [fall_detection_apps/docs](fall_detection_apps/docs) | Requirements, API and database design |
 | [novelda-uwb-demos](novelda-uwb-demos) | Novelda's demo code, which the recorder uses (submodule) |
 
-**Not built yet:** the service that sends the model's alarms to the server (`edge/detector_service.py`), and real phone calls. Until then, `fake_radar.py` or the simulator page sends the falls, and calls are simulated.
+**Not built yet:** real phone calls. Calls are simulated.
 
 ## Get the code
 
