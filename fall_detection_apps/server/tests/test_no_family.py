@@ -121,6 +121,7 @@ def test_the_agent_calling_for_help_calls_only_the_hospital_and_stays(agent_rig)
     rig = agent_rig(decision("call_hospital_and_family", "needs_help", "I am calling the hospital now. I am staying with you.",
                              heard="help my hip hurts", severity="high", fell="yes", hurt="yes"),
                     visits=[visit(reply="The hospital knows. How do you feel?")])
+    rig.hub.cfg.conversation_companion = True  # off by default since 19 Dec; this test is about its check-ins
     rig.fall()
     audio(rig)
     inc = rig.incident()

@@ -9,6 +9,8 @@ from . import clock
 
 SAY = {
     "ask_first": "Possible fall detected. Are you OK? Say 'I'm OK', or say 'Help'.",
+    # The conversation agent's first question (19 Dec): short, and it asks two of the three facts at once.
+    "agent_first": "Possible fall detected. Did you fall? Are you hurt?",
     "ask_again": "I did not hear you. If you are OK, say 'I'm OK'. If you need help, say 'Help'.",
     "ask_sorry": "Sorry, I did not catch that. Say 'I'm OK', or say 'Help'.",
     "ask_no_movement": "I have not seen you move. Are you OK? Say 'I'm OK', or say 'Help'.",
@@ -52,6 +54,12 @@ LABEL_NO_FAMILY = {
     "escalated": "Calling the hospital",
     "family_only": "All clear",
 }
+
+
+def undecided(family: bool = True, companion: bool = True) -> str:
+    """The agent could not decide on its last turn. Without the companion, it doesn't promise to stay."""
+    text = say("undecided", family)
+    return text if companion else text.replace(" I am staying here with you.", "")
 
 
 def say(key: str, family: bool = True) -> str:

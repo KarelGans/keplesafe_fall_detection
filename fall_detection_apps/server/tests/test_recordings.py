@@ -102,6 +102,7 @@ def test_staff_who_listened_can_call_for_help_while_the_phone_is_still_asking(ri
 
 
 def test_in_agent_mode_staff_escalation_puts_the_family_through_and_the_agent_stays(agent_rig, app):
+    app.cfg.conversation_companion = True  # off by default since 19 Dec; this test is about staying
     rig = agent_rig(ASK_AGAIN)
     rig.fall()
     status, _ = app.hub.escalate_by_staff(rig.incident()["id"], "Amy", "")
