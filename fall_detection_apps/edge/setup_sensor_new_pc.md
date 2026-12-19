@@ -24,7 +24,6 @@ radar → model (detector_service.py)  ──Wi-Fi──▶  server :8000  ─�
 - **A Windows 64-bit laptop** for the radar. The radar's SDK only works on Windows.
 - **The radar** (Novelda X7F202) and its USB cable.
 - **The `X7_SDK_0.6_x64-win` folder.** It isn't in the repository because Novelda's licence forbids sharing it. Copy it from the server laptop by USB stick, where it sits next to the main README.
-- **The radar's key** from the server laptop's `fall_detection_apps\config\seed.json` (step 2), on the same USB stick.
 - **One Wi-Fi network** for the radar laptop, the server laptop and the phone. A tablet or phone hotspot works.
 - **Internet during setup** for the downloads. Detection itself only needs the Wi-Fi to the server.
 
@@ -86,17 +85,18 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 uv pip install --python .venv\Scripts\python.exe torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-**Create `config.json`.** The radar's key is the `key` of `radar-01` in `fall_detection_apps\config\seed.json` **on the server laptop** (line 33). It is not on GitHub: bring it over on the USB stick, not by chat or email. Put the server's address and the key in the first two lines:
+**Create `config.json`.** These lines read the radar's key from `fall_detection_apps\config\seed.json` and write `fall_detection_apps\edge\config.json`. Put the server's address in the first line:
 
 ```powershell
 $server = "http://<server address>:8000"
-$key = "<the radar-01 key from the server laptop's seed.json>"
 cd ..\..\fall_detection_apps\edge
+$seed = Get-Content ..\config\seed.json -Raw -Encoding UTF8 | ConvertFrom-Json
+$key = ($seed.elders.devices | Where-Object { $_.id -eq "radar-01" }).key
 $json = @{ server_url = $server; device_id = "radar-01"; device_key = $key } | ConvertTo-Json
 [IO.File]::WriteAllText("$PWD\config.json", $json)
 ```
 
-The key must match the server's `config/seed.json`. When the server laptop gets new keys, put the new `radar-01` key in `config.json` too. If you write `config.json` by hand in Notepad, save it as plain **UTF-8**, not "UTF-8 with BOM": Python can't read the second.
+The key must match the server's `config/seed.json`. If the server laptop has new keys, copy its `seed.json` over first, or paste its `radar-01` key into `config.json`. If you write `config.json` by hand in Notepad, save it as plain **UTF-8**, not "UTF-8 with BOM": Python can't read the second.
 
 `config.json` looks like this:
 
